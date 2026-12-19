@@ -55,6 +55,32 @@ namespace
         return unescapeXml(xml.substr(a, e - a));
     }
 
+    // Inhalt einer Antwort mit "Transfer-Encoding: chunked" zusammensetzen: entfernt die
+    // Längenzeilen der Stücke, der Kopf bleibt stehen.
+    void dechunk(std::string &response)
+    {
+        size_t headerEnd = response.find("\r\n\r\n");
+        if (headerEnd == std::string::npos) return;
+        std::string header = response.substr(0, headerEnd);
+        for (char &c : header) c = (char)tolower((unsigned char)c);
+        if (header.find("transfer-encoding: chunked") == std::string::npos) return;
+        std::string body;
+        size_t pos = headerEnd + 4;
+        while (pos < response.size())
+        {
+            size_t lineEnd = response.find("\r\n", pos);
+            if (lineEnd == std::string::npos) break;
+            size_t size = strtoul(response.c_str() + pos, nullptr, 16);
+            if (size == 0) break;
+            pos = lineEnd + 2;
+            if (pos + size > response.size()) size = response.size() - pos; // abgeschnittene Antwort
+            body.append(response, pos, size);
+            pos += size + 2; // Daten + CRLF
+        }
+        response.resize(headerEnd + 4);
+        response += body;
+    }
+
     // Blockierende HTTP-Anfrage an einen Lautsprecher; liefert die ganze Antwort (Kopf + Inhalt).
     bool httpRequest(IPAddress ip, const std::string &request, std::string &response, uint32_t timeoutMs)
     {
@@ -82,7 +108,9 @@ namespace
                 delay(5);
         }
         client.stop();
-        return response.compare(0, 12, "HTTP/1.1 200") == 0;
+        if (response.compare(0, 12, "HTTP/1.1 200") != 0) return false;
+        dechunk(response);
+        return true;
     }
 
     // SSDP: IP-Adressen aller Sonos-Geräte, die innerhalb von 2,5 s antworten
