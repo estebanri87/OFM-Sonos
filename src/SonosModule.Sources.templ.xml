@@ -9,7 +9,9 @@
             <Parameters>
               <!-- TypeSelect: kein Memory, nur in der ETS; Kanal-Tab, ohne Deaktiviert -->
               <Parameter Id="%AID%_P-%TT%%CC%900" Name="CH%C%SourceTypeSelect" ParameterType="%AID%_PT-SONSourceTypeSelect" Text="Quellenart" Value="1" />
-              <Union SizeInBit="2568">
+              <!-- Beschreibung für die Baumansicht, bei Suspendiert mit Markierung; nur in der ETS -->
+              <Parameter Id="%AID%_P-%TT%%CC%998" Name="CH%C%NameDisplay" ParameterType="%AID%_PT-Text45Byte" Text="Beschreibung (Anzeige)" Value="" Access="Read" op:configTransfer="never" />
+              <Union SizeInBit="2576">
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
          
                 <!-- Source Type -->
@@ -25,6 +27,8 @@
                 <!-- Source Uri Image-->
                 <Parameter Id="%AID%_UP-%TT%%CC%005" Offset="171" BitOffset="0" Name="CH%C%SourceUriImage" ParameterType="%AID%_PT-SONSourceUri" Text="Logobild URL" Value="" />
                 <!-- ^^^ 150 chars  ^^^-->
+                <!-- Suspendiert: eigenes Byte hinter den Texten -->
+                <Parameter Id="%AID%_UP-%TT%%CC%006" Offset="321" BitOffset="0" Name="CH%C%Suspended" ParameterType="%AID%_PT-Suspended" Text="Suspendiert" Value="0" />
 
                 <!-- AID%_UP-%TT%%CC%010 - ID%_UP-%TT%%CC%800 used in   -->
               </Union>
@@ -32,6 +36,8 @@
             <ParameterRefs>
               <!-- TypeSelect -->
               <ParameterRef Id="%AID%_P-%TT%%CC%900_R-%TT%%CC%90001" RefId="%AID%_P-%TT%%CC%900" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" RefId="%AID%_P-%TT%%CC%998" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" RefId="%AID%_UP-%TT%%CC%006" />
               <!-- Source Type -->
               <ParameterRef Id="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_UP-%TT%%CC%001" />
               <!-- Random -->
@@ -68,6 +74,18 @@
                   <ParameterRefRef RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" AliasName="TypeValue" />
                 </RParameters>
               </ParameterCalculation>
+              <!-- Suspendierte Kanäle in der Baumansicht kennzeichnen -->
+              <ParameterCalculation Id="%AID%_PC-%TT%%CC%002" Language="JavaScript" Name="MarkInactive%CC%"
+                                    RLTransformationFunc="BASE_MarkInactiveChannel" RLTransformationParameters="{&quot;InactiveValue&quot;:1}"
+                                    LRTransformationFunc="BASE_Nop">
+                <LParameters>
+                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" AliasName="TextOutput" />
+                </LParameters>
+                <RParameters>
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" AliasName="TextInput" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" AliasName="InactiveControl" />
+                </RParameters>
+              </ParameterCalculation>
             </ParameterCalculations>
             <ComObjectTable>
             </ComObjectTable>
@@ -99,13 +117,15 @@
               <ParameterBlock Id="%AID%_PB-nnn" Name="Channel">
                 <choose ParamRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101">
                   <when test=">0">
-                    <ParameterBlock Id="%AID%_PB-%C%2" Name="Sonos%C%Sources" Text="Tonquelle %C%: {{0: ...}}" TextParameterRefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" Icon="waveform" HelpContext="SON-SonosTonquellen" >
+                    <ParameterBlock Id="%AID%_PB-%C%2" Name="Sonos%C%Sources" Text="Tonquelle %C%: {{0: ...}}" TextParameterRefId="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" Icon="waveform" HelpContext="SON-SonosTonquellen" >
                       <ParameterBlock Id="%AID%_PB-%TT%%CC%01" Name="SON%C%SourceWrapper" Inline="true">
                         <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
                         <!-- Beschreibung (bei Radio und Sonos Uri zugleich der angezeigte Titel) -->
                         <ParameterRefRef RefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" HelpContext="BASE-ChannelName" IndentLevel="1" />
                         <!-- Quellenart (TypeSelect, ohne Deaktiviert) -->
                         <ParameterRefRef RefId="%AID%_P-%TT%%CC%900_R-%TT%%CC%90001" HelpContext="SON-Quellenart" IndentLevel="1" />
+                        <!-- Suspendiert -->
+                        <ParameterRefRef RefId="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" HelpContext="BASE-ChannelSuspended" IndentLevel="1" />
                         <choose ParamRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101">  <!-- Source Type -->
                       <when test="1" >  <!-- Radio -->
                         <!-- Stream Url-->

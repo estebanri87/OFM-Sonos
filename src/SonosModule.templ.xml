@@ -11,6 +11,8 @@
               <Parameter Id="%AID%_P-%TT%%CC%002" Name="CH%C%SonosName" ParameterType="%AID%_PT-SONSonosName" Text="Beschreibung" Value="" />
               <!-- TypeSelect: kein Memory, nur in der ETS; Kanal-Tab, ohne Deaktiviert -->
               <Parameter Id="%AID%_P-%TT%%CC%900" Name="CH%C%SonosUsageSelect" ParameterType="%AID%_PT-SONSonosUsageSelect" Text="Verwendung" Value="4" />
+              <!-- Beschreibung für die Baumansicht, bei Suspendiert mit Markierung; nur in der ETS -->
+              <Parameter Id="%AID%_P-%TT%%CC%998" Name="CH%C%NameDisplay" ParameterType="%AID%_PT-Text45Byte" Text="Beschreibung (Anzeige)" Value="" Access="Read" op:configTransfer="never" />
           
               <Union SizeInBit="72">
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
@@ -44,6 +46,7 @@
               <ParameterRef Id="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_P-%TT%%CC%002" />
               <!-- TypeSelect -->
               <ParameterRef Id="%AID%_P-%TT%%CC%900_R-%TT%%CC%90001" RefId="%AID%_P-%TT%%CC%900" />
+              <ParameterRef Id="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" RefId="%AID%_P-%TT%%CC%998" />
               <!-- Sonos IP -->
               <ParameterRef Id="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_UP-%TT%%CC%003" />  
               <!-- Relativ Volume Step -->
@@ -69,6 +72,18 @@
                 </LParameters>
                 <RParameters>
                   <ParameterRefRef RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" AliasName="TypeValue" />
+                </RParameters>
+              </ParameterCalculation>
+              <!-- Suspendierte Kanäle in der Baumansicht kennzeichnen -->
+              <ParameterCalculation Id="%AID%_PC-%TT%%CC%002" Language="JavaScript" Name="MarkInactive%CC%"
+                                    RLTransformationFunc="BASE_MarkInactiveChannel" RLTransformationParameters="{&quot;InactiveValue&quot;:1}"
+                                    LRTransformationFunc="BASE_Nop">
+                <LParameters>
+                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" AliasName="TextOutput" />
+                </LParameters>
+                <RParameters>
+                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" AliasName="TextInput" />
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" AliasName="InactiveControl" />
                 </RParameters>
               </ParameterCalculation>
             </ParameterCalculations>
@@ -202,7 +217,7 @@
               <ParameterBlock Id="%AID%_PB-nnn" Name="Channel">
                 <choose ParamRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101">
                   <when test=">0">
-                    <ParameterBlock Id="%AID%_PB-%C%1" Name="Sonos%C%Page" Text="Sonos %C%: {{0: ...}}" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" Icon="speaker" HelpContext="SON-Sonos-Lautsprecher" ShowInComObjectTree="true">
+                    <ParameterBlock Id="%AID%_PB-%C%1" Name="Sonos%C%Page" Text="Sonos %C%: {{0: ...}}" TextParameterRefId="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" Icon="speaker" HelpContext="SON-Sonos-Lautsprecher" ShowInComObjectTree="true">
                       <ParameterBlock Id="%AID%_PB-%TT%%CC%01" Name="SON%C%Wrapper" Inline="true">
                         <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
                         <!-- Beschreibung -->

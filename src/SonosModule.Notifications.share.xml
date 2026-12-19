@@ -44,9 +44,9 @@
                     <Row Id="%AID%_PB-nnn_R-1" />
                   </Rows>
                   <Columns>
-                    <Column Id="%AID%_PB-nnn_C-1" Width="15%" />
+                    <Column Id="%AID%_PB-nnn_C-1" Width="25%" />
                     <Column Id="%AID%_PB-nnn_C-2" Width="35%" />
-                    <Column Id="%AID%_PB-nnn_C-3" Width="50%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Width="40%" />
                   </Columns>
                   <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,1" UIHint="Headline" Text="Kanal" />
                   <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,2" UIHint="Headline" Text="Kanalaktivität" />

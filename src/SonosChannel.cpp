@@ -442,6 +442,8 @@ void SonosChannel::notificationTrackChanged(SonosSpeaker* speaker, SonosTrackInf
     {
         for (uint8_t _channelIndex = 0; _channelIndex < SONSRC_ChannelCount && sourceNumber == 0; _channelIndex++)
         {
+            if (ParamSONSRC_CHSuspended)
+                continue;
             auto sourceType = ParamSONSRC_CHSourceType;
             switch (sourceType)
             {
@@ -652,6 +654,8 @@ void SonosChannel::processInputKo(GroupObject& ko)
             if (sourceNumber < 1 || sourceNumber > SONSRC_ChannelCount)
                 return;
             uint8_t _channelIndex = sourceNumber - 1;
+            if (ParamSONSRC_CHSuspended)
+                return;
             auto sourceType = ParamSONSRC_CHSourceType;
             auto groupCoordinator = _sonosSpeaker->findGroupCoordinator();
             if (groupCoordinator == nullptr)
@@ -1376,7 +1380,7 @@ void SonosChannel::playNotification(byte notificationNumber)
     if (notificationNumber < 1 || notificationNumber > SONNOT_ChannelCount)
         return;
     auto _channelIndex = notificationNumber - 1;
-    if (!ParamSONNOT_NotificationActive)
+    if (!ParamSONNOT_NotificationActive || ParamSONNOT_NotificationSuspended)
         return;
     _sonosSpeaker->playNotification(ParamSONNOT_NotificationUrlStr.c_str(), ParamSONNOT_NotificationVolume);
 }
