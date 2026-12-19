@@ -4,6 +4,8 @@ This module provides function to control of Sonsos speaker via the unoffical loc
 
 ## Release Notes
 
+- 0.7 Feature: Gruppenobjekte Nächster Titel, Vorheriger Titel, Zufallswiedergabe, Wiederholen (je mit Status) sowie Titel, Künstler und Album (DPT 16.001)
+- 0.7 Change: Anzahl Lautsprecher-Kanäle im OAM NetworkService auf 15 reduziert
 - 0.6 Feature: Kanalauswahl nach OpenKNX-Standard für Lautsprecher, Tonquellen und Benachrichtigungen (kein Schieberegler, kein (mehr)-Tab)
 - 0.6 Feature: ETS-Seite Inbetriebnahme: Lautsprecher im Netz suchen und in Kanäle übernehmen
 - 0.6 Feature: Webseite /son mit Livestatus, Lautsprechersuche und Testknöpfen (mit OPENKNX_WEBSERVER)

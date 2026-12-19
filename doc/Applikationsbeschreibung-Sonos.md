@@ -115,6 +115,23 @@ Die relative Lautstärkeänderung der Gruppe in Prozent bei Verwendung des Einga
 
 Die Benachrichtung die abgespielt werden soll wenn das Gruppenobjekt "Standard Benachrichtigung starten" ein Trigger Signal (1) empfängt.
 
+## Titelsprung, Zufallswiedergabe, Wiederholen und Titeldaten
+
+Bei Einzelsteuerung (und Einzel- und Gruppensteuerung) gibt es zusätzlich:
+
+| Gruppenobjekt | DPT | Funktion |
+|---|---|---|
+| Nächster Titel | 1.017 | Eine 1 springt zum nächsten Titel |
+| Vorheriger Titel | 1.017 | Eine 1 springt zum vorherigen Titel |
+| Zufallswiedergabe | 1.001 | Ein/Aus |
+| Zufallswiedergabe Status | 1.001 | Rückmeldung |
+| Wiederholen | 1.001 | Ein = alle Titel wiederholen, Aus = nicht wiederholen |
+| Wiederholen Status | 1.001 | Ein, wenn ein Titel oder alle Titel wiederholt werden |
+
+Bei allen Verwendungen außer "Nur Gruppenteilnehmer" gibt es die Texte Titel, Künstler und Album (DPT 16.001, höchstens 14 Zeichen, längere Texte werden abgeschnitten). Bei Radiosendern steht im Titel meist "Künstler - Titel" des laufenden Stücks, Künstler und Album bleiben dann leer.
+
+Titelsprung, Zufallswiedergabe und Wiederholen wirken auf die ganze Gruppe. Ein Lautsprecher, der Mitglied einer Gruppe ist, übernimmt Titeldaten und Status vom führenden Lautsprecher, sofern dieser ebenfalls als Kanal angelegt ist.
+
 ## Webseite
 
 Ist der Webserver des Geräts aktiv, zeigt die Seite "Sonos" je Kanal IP-Adresse, Online-Status, Wiedergabe, Titel, Lautstärke und Gruppe. Die Werte ändern sich ohne Neuladen.

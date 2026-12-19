@@ -138,6 +138,16 @@
               <!-- Online Status -->
               <ComObject Id="%AID%_O-%TT%%CC%021" Number="%K22%" Name="CH%C%Online"             Text="%C% Lautsprecher Online"                 FunctionText="Lautsprecher %C%: Ausgang, Status, Offline=0 / Online=1"  ObjectSize="1 Bit" DatapointType="DPST-1-11" TransmitFlag="Enabled"  ReadFlag="Enabled"  UpdateFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled"  />         
                    
+              <!-- Titelsprung, Zufallswiedergabe, Wiederholen, Titeldaten -->
+              <ComObject Id="%AID%_O-%TT%%CC%022" Number="%K23%" Name="CH%C%NextTrack" Text="%C% Nächster Titel" FunctionText="Lautsprecher %C%: Eingang, Trigger=1" ObjectSize="1 Bit" DatapointType="DPST-1-17" TransmitFlag="Disabled" ReadFlag="Disabled" WriteFlag="Enabled"  UpdateFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%023" Number="%K24%" Name="CH%C%PreviousTrack" Text="%C% Vorheriger Titel" FunctionText="Lautsprecher %C%: Eingang, Trigger=1" ObjectSize="1 Bit" DatapointType="DPST-1-17" TransmitFlag="Disabled" ReadFlag="Disabled" WriteFlag="Enabled"  UpdateFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%024" Number="%K25%" Name="CH%C%Shuffle" Text="%C% Zufallswiedergabe" FunctionText="Lautsprecher %C%: Eingang, Aus=0 / Ein=1" ObjectSize="1 Bit" DatapointType="DPST-1-1" TransmitFlag="Disabled" ReadFlag="Disabled" WriteFlag="Enabled"  UpdateFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%025" Number="%K26%" Name="CH%C%ShuffleState" Text="%C% Zufallswiedergabe Status" FunctionText="Lautsprecher %C%: Ausgang, Aus=0 / Ein=1" ObjectSize="1 Bit" DatapointType="DPST-1-11" TransmitFlag="Enabled"  ReadFlag="Enabled"  UpdateFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%026" Number="%K27%" Name="CH%C%Repeat" Text="%C% Wiederholen" FunctionText="Lautsprecher %C%: Eingang, Aus=0 / Alle wiederholen=1" ObjectSize="1 Bit" DatapointType="DPST-1-1" TransmitFlag="Disabled" ReadFlag="Disabled" WriteFlag="Enabled"  UpdateFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%027" Number="%K28%" Name="CH%C%RepeatState" Text="%C% Wiederholen Status" FunctionText="Lautsprecher %C%: Ausgang, Aus=0 / Ein=1" ObjectSize="1 Bit" DatapointType="DPST-1-11" TransmitFlag="Enabled"  ReadFlag="Enabled"  UpdateFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%028" Number="%K29%" Name="CH%C%TrackTitle" Text="%C% Titel" FunctionText="Lautsprecher %C%: Ausgang, Text" ObjectSize="14 Bytes" DatapointType="DPST-16-1" TransmitFlag="Enabled"  ReadFlag="Enabled"  UpdateFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%029" Number="%K30%" Name="CH%C%TrackArtist" Text="%C% Künstler" FunctionText="Lautsprecher %C%: Ausgang, Text" ObjectSize="14 Bytes" DatapointType="DPST-16-1" TransmitFlag="Enabled"  ReadFlag="Enabled"  UpdateFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
+              <ComObject Id="%AID%_O-%TT%%CC%030" Number="%K31%" Name="CH%C%TrackAlbum" Text="%C% Album" FunctionText="Lautsprecher %C%: Ausgang, Text" ObjectSize="14 Bytes" DatapointType="DPST-16-1" TransmitFlag="Enabled"  ReadFlag="Enabled"  UpdateFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />
             </ComObjectTable>
             <ComObjectRefs>
               <!-- Volume Percentage -->
@@ -190,6 +200,15 @@
               <!-- Online Status -->
               <ComObjectRef Id="%AID%_O-%TT%%CC%021_R-%TT%%CC%02101" RefId="%AID%_O-%TT%%CC%021" Text="{{0: Lautsprecher %C%}}: Online Status" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
 
+              <ComObjectRef Id="%AID%_O-%TT%%CC%022_R-%TT%%CC%02201" RefId="%AID%_O-%TT%%CC%022" Text="{{0: Lautsprecher %C%}}: Nächster Titel" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%023_R-%TT%%CC%02301" RefId="%AID%_O-%TT%%CC%023" Text="{{0: Lautsprecher %C%}}: Vorheriger Titel" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%024_R-%TT%%CC%02401" RefId="%AID%_O-%TT%%CC%024" Text="{{0: Lautsprecher %C%}}: Zufallswiedergabe" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%025_R-%TT%%CC%02501" RefId="%AID%_O-%TT%%CC%025" Text="{{0: Lautsprecher %C%}}: Zufallswiedergabe Status" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%026_R-%TT%%CC%02601" RefId="%AID%_O-%TT%%CC%026" Text="{{0: Lautsprecher %C%}}: Wiederholen" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%027_R-%TT%%CC%02701" RefId="%AID%_O-%TT%%CC%027" Text="{{0: Lautsprecher %C%}}: Wiederholen Status" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%028_R-%TT%%CC%02801" RefId="%AID%_O-%TT%%CC%028" Text="{{0: Lautsprecher %C%}}: Titel" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%029_R-%TT%%CC%02901" RefId="%AID%_O-%TT%%CC%029" Text="{{0: Lautsprecher %C%}}: Künstler" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
+              <ComObjectRef Id="%AID%_O-%TT%%CC%030_R-%TT%%CC%03001" RefId="%AID%_O-%TT%%CC%030" Text="{{0: Lautsprecher %C%}}: Album" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
             </ComObjectRefs>
           </Static>
           <Dynamic>
@@ -277,6 +296,13 @@
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" />
                             <!-- Stop -->       
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%008_R-%TT%%CC%00801" />
+                            <!-- Titelsprung, Zufallswiedergabe, Wiederholen -->
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%022_R-%TT%%CC%02201" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%023_R-%TT%%CC%02301" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%024_R-%TT%%CC%02401" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%025_R-%TT%%CC%02501" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%026_R-%TT%%CC%02601" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%027_R-%TT%%CC%02701" />
                           
                           </when> <!-- Einzelsteuerung -->
                           <when test="3 4" >  <!-- Gruppensteuerung -->
@@ -317,6 +343,10 @@
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%018_R-%TT%%CC%01801" />
                             <!-- Start Notification Number -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%019_R-%TT%%CC%01901" />                       
+                            <!-- Titeldaten -->
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%028_R-%TT%%CC%02801" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%029_R-%TT%%CC%02901" />
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%030_R-%TT%%CC%03001" />
                           </when>
                         </choose> <!--Sonos Channel Usage  -->
 

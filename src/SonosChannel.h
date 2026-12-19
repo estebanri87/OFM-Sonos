@@ -43,6 +43,25 @@ class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHand
         SonosChannelStatus _status;
         volatile uint32_t _statusSeq = 1;
         volatile uint8_t _webCommand = 0;
+        // Titeldaten und Wiedergabemodus für KNX (UTF-8). Geschrieben in den Rückmeldungen
+        // (Server-Task), gesendet im loop(); geschützt durch _statusMux.
+        struct KnxMeta
+        {
+            char title[64];
+            char artist[64];
+            char album[64];
+            uint8_t playMode; // SonosApiPlayMode, 0xFF = noch unbekannt
+        };
+        KnxMeta _knxMeta = {"", "", "", 0xFF};
+        volatile bool _knxMetaDirty = false;
+        char _sentTitle[15] = "";
+        char _sentArtist[15] = "";
+        char _sentAlbum[15] = "";
+        void storeKnxMeta(const char* title, const char* artist, const char* album);
+        void storeKnxPlayMode(uint8_t playMode);
+        void copyKnxMetaFrom(SonosChannel& source);
+        void sendKnxMeta();
+        void sendKnxText(GroupObject& ko, const char* utf8, char* sent);
 #endif
         void notificationVolumeChanged(SonosSpeaker* speaker, uint8_t volume) override;
         void notificationMuteChanged(SonosSpeaker* speaker, boolean mute) override;
@@ -51,6 +70,7 @@ class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHand
         void notificationPlayStateChanged(SonosSpeaker* speaker, SonosApiPlayState playState) override;
         void notificationGroupCoordinatorChanged(SonosSpeaker* speaker) override;
         void notificationTrackChanged(SonosSpeaker* speaker, SonosTrackInfo& trackInfo) override;
+        void notificationPlayModeChanged(SonosSpeaker* speaker, SonosApiPlayMode playMode) override;
         void joinChannel(uint8_t channelNumber);
         void joinNextPlayingGroup();
         bool delegateCoordination(bool rejoinGroup);   
@@ -76,6 +96,7 @@ class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHand
         void play(bool play = true);
         void pause();   
         void shuffle(bool shuffle);
+        void repeat(bool repeat);
         void setVolumeRelative(int8_t relativeVolume);
         void setVolume(uint8_t volume);
         void setGroupVolumeRelative(int8_t relativeVolume);

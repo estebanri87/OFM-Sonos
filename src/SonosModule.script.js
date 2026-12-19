@@ -17,7 +17,7 @@
 var SON_COMM_OBJECT = 0xA5;
 var SON_COMM_PROPERTY = 1;
 var SON_COMM_ROWS = 16;
-var SON_COMM_CHANNELS = 30;
+var SON_COMM_CHANNELS = 15;
 var SON_COMM_SEARCH_TIMEOUT_MS = 60000;
 var SON_COMM_NAME_BYTES = 20;
 // PT-SONSonosChannelUsage: Einzel- und Gruppensteuerung

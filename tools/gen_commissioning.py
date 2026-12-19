@@ -15,7 +15,7 @@ import os
 
 # Muss zu SON_COMM_ROWS / SON_COMM_CHANNELS in SonosModule.script.js passen.
 ROWS = 16
-NUM_CHANNELS = 30
+NUM_CHANNELS = 15
 
 P = "%"
 AID = P + "AID" + P

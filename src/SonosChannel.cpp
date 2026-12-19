@@ -1,6 +1,9 @@
 #include "SonosChannel.h"
 #include "SonosModule.h"
 #include "NetworkModule.h"
+#if ARDUINO_ARCH_ESP32
+#include "OpenKNX/Charset.hpp"
+#endif
 
 void replaceAll(std::string& str,
                 const std::string& from,
@@ -194,6 +197,10 @@ void SonosChannel::loop()
         _sonosSpeaker->setCallback(this); 
     }
     _sonosSpeaker->loop();
+#if ARDUINO_ARCH_ESP32
+    if (_knxMetaDirty)
+        sendKnxMeta();
+#endif
 }
 
 void SonosChannel::notificationVolumeChanged(SonosSpeaker* speaker, uint8_t volume)
@@ -321,7 +328,120 @@ void SonosChannel::notificationGroupCoordinatorChanged(SonosSpeaker* speaker)
     auto groupMute = groupCoordinator->getGroupMute();
     if (_singleControl && groupMute != (boolean)KoSON_CHGroupMuteState.value(DPT_Switch))
         KoSON_CHGroupMuteState.value(groupMute, DPT_Switch);
+#if ARDUINO_ARCH_ESP32
+    // Mitglied einer Gruppe: Titeldaten und Wiedergabemodus vom Kanal des führenden Lautsprechers übernehmen
+    if (groupCoordinator != _sonosSpeaker)
+    {
+        for (int channelIndex = 0; channelIndex < _sonosModule.getNumberOfChannels(); channelIndex++)
+        {
+            auto channel = (SonosChannel*)_sonosModule.getChannel(channelIndex);
+            if (channel != nullptr && channel != this && channel->_sonosSpeaker == groupCoordinator)
+            {
+                copyKnxMetaFrom(*channel);
+                break;
+            }
+        }
+    }
+#endif
 }
+
+void SonosChannel::notificationPlayModeChanged(SonosSpeaker* speaker, SonosApiPlayMode playMode)
+{
+#if ARDUINO_ARCH_ESP32
+    // Zufallswiedergabe und Wiederholen gelten für die Gruppe: nur der führende Lautsprecher zählt.
+    if (speaker != _sonosSpeaker || _sonosSpeaker->findGroupCoordinator(true) != _sonosSpeaker)
+        return;
+    storeKnxPlayMode((uint8_t)playMode);
+    for (int channelIndex = 0; channelIndex < _sonosModule.getNumberOfChannels(); channelIndex++)
+    {
+        if (channelIndex == _channelIndex)
+            continue;
+        auto channel = (SonosChannel*)_sonosModule.getChannel(channelIndex);
+        if (channel != nullptr && channel->_sonosSpeaker != nullptr && channel->_sonosSpeaker->findGroupCoordinator(true) == speaker)
+            channel->storeKnxPlayMode((uint8_t)playMode);
+    }
+#endif
+}
+
+#if ARDUINO_ARCH_ESP32
+static void copyText(char* dest, size_t size, const char* src)
+{
+    size_t n = strnlen(src, size - 1);
+    // kein halbes UTF-8-Zeichen am Ende stehen lassen
+    while (n > 0 && n < strlen(src) && ((uint8_t)src[n] & 0xC0) == 0x80) n--;
+    memcpy(dest, src, n);
+    dest[n] = 0;
+}
+
+void SonosChannel::storeKnxMeta(const char* title, const char* artist, const char* album)
+{
+    KnxMeta meta;
+    copyText(meta.title, sizeof(meta.title), title);
+    copyText(meta.artist, sizeof(meta.artist), artist);
+    copyText(meta.album, sizeof(meta.album), album);
+    portENTER_CRITICAL(&_statusMux);
+    memcpy(_knxMeta.title, meta.title, sizeof(meta.title));
+    memcpy(_knxMeta.artist, meta.artist, sizeof(meta.artist));
+    memcpy(_knxMeta.album, meta.album, sizeof(meta.album));
+    portEXIT_CRITICAL(&_statusMux);
+    _knxMetaDirty = true;
+}
+
+void SonosChannel::storeKnxPlayMode(uint8_t playMode)
+{
+    portENTER_CRITICAL(&_statusMux);
+    _knxMeta.playMode = playMode;
+    portEXIT_CRITICAL(&_statusMux);
+    _knxMetaDirty = true;
+}
+
+void SonosChannel::copyKnxMetaFrom(SonosChannel& source)
+{
+    KnxMeta meta;
+    portENTER_CRITICAL(&source._statusMux);
+    meta = source._knxMeta;
+    portEXIT_CRITICAL(&source._statusMux);
+    portENTER_CRITICAL(&_statusMux);
+    _knxMeta = meta;
+    portEXIT_CRITICAL(&_statusMux);
+    _knxMetaDirty = true;
+}
+
+// UTF-8 -> ISO-8859-15, auf 14 Zeichen (DPT 16.001) gekürzt; sendet nur bei Änderung
+void SonosChannel::sendKnxText(GroupObject& ko, const char* utf8, char* sent)
+{
+    std::string latin;
+    OpenKNX::Charset::decodeUtf8(latin, utf8, strlen(utf8));
+    char text[15];
+    size_t n = latin.size() < 14 ? latin.size() : 14;
+    memcpy(text, latin.data(), n);
+    text[n] = 0;
+    if (strcmp(text, sent) == 0)
+        return;
+    memcpy(sent, text, sizeof(text));
+    ko.value(text, DPT_String_8859_1);
+}
+
+void SonosChannel::sendKnxMeta()
+{
+    _knxMetaDirty = false;
+    KnxMeta meta;
+    portENTER_CRITICAL(&_statusMux);
+    meta = _knxMeta;
+    portEXIT_CRITICAL(&_statusMux);
+    if (_singleControl || _groupControl)
+    {
+        sendKnxText(KoSON_CHTrackTitle, meta.title, _sentTitle);
+        sendKnxText(KoSON_CHTrackArtist, meta.artist, _sentArtist);
+        sendKnxText(KoSON_CHTrackAlbum, meta.album, _sentAlbum);
+    }
+    if (_singleControl && meta.playMode != 0xFF)
+    {
+        KoSON_CHShuffleState.valueCompare((meta.playMode & (uint8_t)SonosApiPlayMode::Shuffle) != 0, DPT_Switch);
+        KoSON_CHRepeatState.valueCompare((meta.playMode & (uint8_t)SonosApiPlayMode::Repeat) != 0, DPT_Switch);
+    }
+}
+#endif
 
 
 TagPlayState SonosChannel::isPlaying(SonosChannelPlayHandle* playHandler)
@@ -433,6 +553,25 @@ void SonosChannel::notificationTrackChanged(SonosSpeaker* speaker, SonosTrackInf
         memcpy(_status.title, title, sizeof(title));
         portEXIT_CRITICAL(&_statusMux);
         _statusSeq = _statusSeq + 1;
+    }
+    // Titeldaten für KNX. Ein Gruppenmitglied meldet nur den Verweis auf den führenden
+    // Lautsprecher (x-rincon:); seine Daten kommen dann vom Kanal des führenden Lautsprechers.
+    if (!trackInfo.uri.startsWith(SonosApi::SchemaMaster))
+    {
+        std::string title = metadataElement(trackInfo.metadata, "r:streamContent");
+        if (title.empty())
+            title = metadataElement(trackInfo.metadata, "dc:title");
+        std::string artist = metadataElement(trackInfo.metadata, "dc:creator");
+        std::string album = metadataElement(trackInfo.metadata, "upnp:album");
+        storeKnxMeta(title.c_str(), artist.c_str(), album.c_str());
+        for (int channelIndex = 0; channelIndex < _sonosModule.getNumberOfChannels(); channelIndex++)
+        {
+            if (channelIndex == _channelIndex)
+                continue;
+            auto channel = (SonosChannel*)_sonosModule.getChannel(channelIndex);
+            if (channel != nullptr && channel->_sonosSpeaker != nullptr && channel->_sonosSpeaker->findGroupCoordinator(true) == speaker)
+                channel->storeKnxMeta(title.c_str(), artist.c_str(), album.c_str());
+        }
     }
 #endif
     _playAndTrackChangeCounter = max((unsigned int) 1, _playAndTrackChangeCounter + 1);
@@ -621,6 +760,38 @@ void SonosChannel::processInputKo(GroupObject& ko)
             }
             break;
         }
+        case SON_KoCHNextTrack:
+        {
+            if (ko.value(DPT_Trigger))
+            {
+                logDebugP("Next track");
+                nextTrack();
+            }
+            break;
+        }
+        case SON_KoCHPreviousTrack:
+        {
+            if (ko.value(DPT_Trigger))
+            {
+                logDebugP("Previous track");
+                previousTrack();
+            }
+            break;
+        }
+        case SON_KoCHShuffle:
+        {
+            bool on = ko.value(DPT_Switch);
+            logDebugP("Set shuffle %d", on);
+            shuffle(on);
+            break;
+        }
+        case SON_KoCHRepeat:
+        {
+            bool on = ko.value(DPT_Switch);
+            logDebugP("Set repeat %d", on);
+            repeat(on);
+            break;
+        }
         case SON_KoCHStop:
         {
             boolean trigger = ko.value(DPT_Trigger);
@@ -775,6 +946,21 @@ void SonosChannel::shuffle(bool shuffle)
     if (groupCoordinator == nullptr)
         return;
     groupCoordinator->setShuffle(shuffle);
+}
+
+// Wiederholen ein = alle Titel wiederholen, aus = nicht wiederholen; Zufallswiedergabe bleibt
+void SonosChannel::repeat(bool repeat)
+{
+    if (_locked)
+        return;
+    auto groupCoordinator = _sonosSpeaker->findGroupCoordinator();
+    if (groupCoordinator == nullptr)
+        return;
+    uint8_t playMode = (uint8_t)groupCoordinator->getPlayMode();
+    const uint8_t repeatAll = (uint8_t)SonosApiPlayMode::Repeat | (uint8_t)SonosApiPlayMode::RepeatModeAll;
+    uint8_t newPlayMode = repeat ? (playMode | repeatAll) : (playMode & ~repeatAll);
+    if (newPlayMode != playMode)
+        groupCoordinator->setPlayMode((SonosApiPlayMode)newPlayMode);
 }
 
 void SonosChannel::start(const std::shared_ptr<SonosChannelPlayHandle>& playHandler)

@@ -47,21 +47,6 @@
                   <Enumeration Text="Sonos 13" Value="13" Id="%AID%_PT-SONCommChannel_EN-13" />
                   <Enumeration Text="Sonos 14" Value="14" Id="%AID%_PT-SONCommChannel_EN-14" />
                   <Enumeration Text="Sonos 15" Value="15" Id="%AID%_PT-SONCommChannel_EN-15" />
-                  <Enumeration Text="Sonos 16" Value="16" Id="%AID%_PT-SONCommChannel_EN-16" />
-                  <Enumeration Text="Sonos 17" Value="17" Id="%AID%_PT-SONCommChannel_EN-17" />
-                  <Enumeration Text="Sonos 18" Value="18" Id="%AID%_PT-SONCommChannel_EN-18" />
-                  <Enumeration Text="Sonos 19" Value="19" Id="%AID%_PT-SONCommChannel_EN-19" />
-                  <Enumeration Text="Sonos 20" Value="20" Id="%AID%_PT-SONCommChannel_EN-20" />
-                  <Enumeration Text="Sonos 21" Value="21" Id="%AID%_PT-SONCommChannel_EN-21" />
-                  <Enumeration Text="Sonos 22" Value="22" Id="%AID%_PT-SONCommChannel_EN-22" />
-                  <Enumeration Text="Sonos 23" Value="23" Id="%AID%_PT-SONCommChannel_EN-23" />
-                  <Enumeration Text="Sonos 24" Value="24" Id="%AID%_PT-SONCommChannel_EN-24" />
-                  <Enumeration Text="Sonos 25" Value="25" Id="%AID%_PT-SONCommChannel_EN-25" />
-                  <Enumeration Text="Sonos 26" Value="26" Id="%AID%_PT-SONCommChannel_EN-26" />
-                  <Enumeration Text="Sonos 27" Value="27" Id="%AID%_PT-SONCommChannel_EN-27" />
-                  <Enumeration Text="Sonos 28" Value="28" Id="%AID%_PT-SONCommChannel_EN-28" />
-                  <Enumeration Text="Sonos 29" Value="29" Id="%AID%_PT-SONCommChannel_EN-29" />
-                  <Enumeration Text="Sonos 30" Value="30" Id="%AID%_PT-SONCommChannel_EN-30" />
                 </TypeRestriction>
               </ParameterType>
             </ParameterTypes>
