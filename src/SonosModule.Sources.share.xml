@@ -1,19 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <?xml-model href="../../../../Organization/knxprod-support/knx_project_20/knx-editor.xsd" type="application/xml" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/14" CreatedBy="KNX MT" ToolVersion="5.1.255.16695">
-  <op:config name="%SONSRC_NumChannelsDefault%" value="0" />
   <ManufacturerData>
     <Manufacturer>
       <ApplicationPrograms>
         <ApplicationProgram>
           <Static>
             <ParameterTypes>
-              <ParameterType Id="%AID%_PT-SONSRCNumChannels" Name="SONSRCNumChannels">
-								<TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="%N%" />
-							</ParameterType>  
               <ParameterType Id="%AID%_PT-SONSourceType" Name="SONSourceType" op:headerExport="enum" >
                 <TypeRestriction Base="Value" SizeInBit="7">
-                  <Enumeration Text="Inaktiv" Value="0" Id="%ENID%" op:headerName="Disabled" />
+                  <Enumeration Text="Deaktiviert" Value="0" Id="%ENID%" op:headerName="Disabled" />
                   <Enumeration Text="Radio Stream" Value="1" Id="%ENID%" op:headerName="RadioStream" />
                   <Enumeration Text="Http"  Value="2" Id="%ENID%" op:headerName="Http" />
                   <Enumeration Text="Musikbibliothek Datei"  Value="3" Id="%ENID%" op:headerName="MusicLibraryFile" />
@@ -24,6 +20,19 @@
                   <Enumeration Text="Sonos Uri"  Value="8" Id="%ENID%" op:headerName="SonosUri" />
                 </TypeRestriction>
               </ParameterType>
+              <!-- TypeSelect (Kanal-Tab, ohne Deaktiviert) -->
+              <ParameterType Id="%AID%_PT-SONSourceTypeSelect" Name="SONSourceTypeSelect">
+                <TypeRestriction Base="Value" SizeInBit="7">
+                  <Enumeration Text="Radio Stream" Value="1" Id="%ENID%" />
+                  <Enumeration Text="Http"  Value="2" Id="%ENID%" />
+                  <Enumeration Text="Musikbibliothek Datei"  Value="3" Id="%ENID%" />
+                  <Enumeration Text="Musikbibliothek Verzeichnis"  Value="4" Id="%ENID%" />
+                  <Enumeration Text="Line In"  Value="5" Id="%ENID%" />
+                  <Enumeration Text="TV In (Nur mit Playbar)"  Value="6" Id="%ENID%" />
+                  <Enumeration Text="Sonos Playlist"  Value="7" Id="%ENID%" />
+                  <Enumeration Text="Sonos Uri"  Value="8" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
               <ParameterType Id="%AID%_PT-SONSourceUri" Name="SONSourceUri">
                 <TypeText SizeInBit="1200" /> <!-- 150 characters -->
               </ParameterType>
@@ -32,15 +41,8 @@
               </ParameterType>
             </ParameterTypes>
             <Parameters>
-              <Union SizeInBit="8">
-                <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
-                <!-- Number of channels -->
-                <Parameter Id="%AID%_UP-%TT%00000" Name="VisibleChannels" ParameterType="%AID%_PT-SONSRCNumChannels" Offset="0" BitOffset="0" Text="Anzahl der Tonquellen" Value="%SONSRC_NumChannelsDefault%" SuffixText=" von %N%" />
-              </Union>
             </Parameters>
             <ParameterRefs>
-              <!-- Number of channels -->
-              <ParameterRef Id="%AID%_UP-%TT%00000_R-%TT%0000001" RefId="%AID%_UP-%TT%00000" />
             </ParameterRefs>
           </Static>
           <Dynamic>
@@ -50,22 +52,28 @@
 
 								<ParameterSeparator Id="%AID%_PS-nnn" Text="Sonos Tonquellen" UIHint="Headline" />
 									
-                <!-- Kanalanzahl -->
-								<ParameterRefRef RefId="%AID%_UP-%TT%00000_R-%TT%0000001" HelpContext="SON-Anzahl-der-Tonquellen" />
               </ParameterBlock>
 
-              <op:include href="SonosModule.Sources.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/*" type="template" prefix="SONSRC" IsInner="true" />
-           
-              <!-- More Page -->
-						  <choose ParamRefId="%AID%_UP-%TT%00000_R-%TT%0000001">
-                <when test="&lt;%N%">
-                  <ParameterBlock Id="%AID%_PB-nnn" Name="SONSRCAdditionalChannels" Text="(mehr)" Icon="dots-horizontal" HelpContext="SON-Mehr-Tonquellen" >										<!-- HelpContext="Empty" -->
-                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Tonquellen" UIHint="Headline" />
-                    <!-- Number of channels -->
-                  <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%00000_R-%TT%0000001" HelpContext="SON-Anzahl-der-Tonquellen" />
+              <!-- Kanalauswahl: je Kanal eine einzeilige Tabelle (OpenKNX-Standard) -->
+              <ParameterBlock Id="%AID%_PB-nnn" Name="SONSRCChannelSelect" Text="Kanalauswahl" Icon="format-list-bulleted-type" HelpContext="BASE-ChannelSelect">
+                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                  <Rows>
+                    <Row Id="%AID%_PB-nnn_R-1" />
+                  </Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-nnn_C-1" Width="20%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Width="30%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Width="50%" />
+                  </Columns>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,1" UIHint="Headline" Text="Kanal" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,2" UIHint="Headline" Text="Quellenart" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,3" UIHint="Headline" Text="Beschreibung" />
                 </ParameterBlock>
-              </when>
-              </choose>
+                <op:include href="SonosModule.Sources.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Settings']/*" type="template" prefix="SONSRC" IsInner="true" />
+              </ParameterBlock>
+
+              <!-- Kanal-Tabs (nur aktivierte Kanäle) -->
+              <op:include href="SonosModule.Sources.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Channel']/*" type="template" prefix="SONSRC" IsInner="true" />
             </Channel>
 
         </Dynamic>

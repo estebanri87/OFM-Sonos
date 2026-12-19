@@ -18,12 +18,25 @@ Bei Stereopaaren wird nur einer der Lautsprecher definiert.
 In diesem Abschnitt werden die Basiseinstellungen des Moduls vorgenommen.
 
 <!-- DOC -->
-### Anzahl der Lautsprecher
+## Inbetriebnahme
 
-Die Anzahl der Sonos Lautsprecher.
-Stereopaare zählen als ein Lautsprecher.
+Auf dieser Seite sucht das Gerät die Sonos-Lautsprecher im Netz und trägt sie in die Kanäle ein. Das Gerät muss dazu mit dieser Applikation programmiert und mit dem Netzwerk verbunden sein.
 
-Es müssen alle Sonos Lautsprecher definiert werden.
+**Lautsprecher suchen** startet die Suche im Gerät. Sie dauert einige Sekunden. Danach zeigt die Tabelle je Lautsprecher den Raumnamen aus der Sonos-App, das Modell, die IP-Adresse und die Gruppe. Stereopaare und Surround-Sets erscheinen als ein Lautsprecher.
+
+In der Spalte **Kanal** wird gewählt, in welchen Kanal der Lautsprecher eingetragen wird. Steht die IP-Adresse schon in einem Kanal, ist dieser vorbelegt. Die übrigen Lautsprecher bekommen den nächsten freien Kanal. Mit "–" wird ein Lautsprecher nicht übernommen.
+
+**In Kanäle übernehmen** schreibt die IP-Adresse in die gewählten Kanäle. Deaktivierte Kanäle werden mit der Verwendung "Einzel- und Gruppensteuerung" aktiviert. Eine leere Beschreibung erhält den Raumnamen. Ist ein Kanal in zwei Zeilen gewählt, wird nichts übernommen. Anschließend muss das Gerät neu programmiert werden.
+
+Die Lautsprecher sollten im Router eine feste IP-Adresse bekommen, weil die Kanäle die IP-Adresse speichern.
+
+Die Tabelle wird nur im ETS-Projekt gespeichert und nicht in das Gerät geladen.
+
+## Kanalauswahl
+
+Auf dieser Seite werden die Lautsprecher aktiviert. Jede Zeile steht für einen Kanal mit Verwendung und Beschreibung. Nur aktivierte Kanäle erscheinen als eigene Seite.
+
+Es müssen alle Sonos Lautsprecher definiert werden. Stereopaare zählen als ein Lautsprecher.
 
 Hinweis:
 Die Liste aller Sonos ist notwendig, damit die Gruppenumschaltungen richtig erfolgen.
@@ -34,8 +47,8 @@ Soll ein Lautsprecher nicht über KNX gesteuert werden, kann dieser als "Nur Gru
 
 Einstellung:
 
-- **Inaktiv**
-der Kanal wird nicht verwendet
+- **Deaktiviert**
+der Kanal wird nicht verwendet (nur in der Kanalauswahl wählbar)
 
 - **Einzelsteuerung**
 der Kanal wird zum Steueren eines einzeln Lautsprechers verwendet.
@@ -50,16 +63,15 @@ der Kanal wird zum Steuern eines einzeln Lautsprechers und zur Steuerung einer G
 Der Lautsprecher wird über KNX nicht verwendet. 
 Die Konfiguration dient dazu, dass der Lautsprecher als Gruppenteilnehmer verwendet werden kann.
 
-<!-- DOC -->
-### Name
+### Beschreibung
 
 Name des Sonos Lautsprecher.
 Erleichert die KNX Konfiguration da beispielsweise die Objekte und Kanäle den Namen verwenden.
 
-<!-- DOC -->
-### Kanal deaktivieren (zu Testzwecken)
+### Suspendiert
 
 Der Kanal wird deaktivert, die Konfiguration bleibt jedoch erhalten
+
 <!-- DOC -->
 ### Sonos-IP
 
@@ -103,30 +115,18 @@ Die relative Lautstärkeänderung der Gruppe in Prozent bei Verwendung des Einga
 
 Die Benachrichtung die abgespielt werden soll wenn das Gruppenobjekt "Standard Benachrichtigung starten" ein Trigger Signal (1) empfängt.
 
-<!-- DOC HelpContext="Mehr-Lautsprecher" -->
-## (Mehr)
+## Webseite
 
-Auf dieser Seite wird die Anzahl der Lautsprecher festgelegt
+Ist der Webserver des Geräts aktiv, zeigt die Seite "Sonos" je Kanal IP-Adresse, Online-Status, Wiedergabe, Titel, Lautstärke und Gruppe. Die Werte ändern sich ohne Neuladen.
 
-<!-- DOC -->
-### Anzahl der Tonquellen
-
-Die Erhöhung des Wertes fügt ein Seite unter Lautsprecher hinzu.
-Die Verringerung des Wertes entfernt den letzten Lautsprecher.
-
+"Lautsprecher suchen" sucht die Lautsprecher im Netz und zeigt, welche bereits einem Kanal zugeordnet sind. Zum Testen gibt es je Kanal "Play/Pause" und "Benachrichtigung" (spielt die Standard-Benachrichtigung).
 
 <!-- DOC HelpContext="SonosTonquellen" -->
 # Sonos Tonquellen
 
 Es können mehrere Tonquellen definiert werden, die über ein Objekt abgespielt werden könnnen.
 
-Auf dieser Seite wird die Anzahl der Tonquellen festgelegt
-
-<!-- DOC -->
-### Anzahl der Tonquellen
-
-Die Erhöhung des Wertes fügt ein Seite fügt eine Tonquelle hinzu.
-Die Verringerung des Wertes entfernt die letzte Tonquelle.
+Die Tonquellen werden auf der Seite Kanalauswahl aktiviert. Die Nummer der Tonquelle ist die Nummer, die über das Objekt zur Quellenwahl gesendet wird.
 
 <!-- DOCEND -->
 ### Tonquelle
@@ -265,26 +265,17 @@ Dieser Parameter ist optional.
 
 Stellt die Sonos URI mehrere Titel bereit, werden diese bei aktivierter Option in zufälliger Reihenfolge wiedergegeben.
 
-<!-- DOC HelpContext="Mehr-Tonquellen" -->
-## (Mehr)
-
-Auf dieser Seite wird die Anzahl der Tonquellen festgelegt
-
 <!-- DOC HelpContext="SonosBenachrichtigungen" -->
 # Sonos Benachrichtigung
 
 Es können mehrere Benachrichtungstöne definiert werden, die über ein Objekt abgespielt werden könnnen.
 
-<!-- DOC -->
-### Anzahl der Benachrichtigungen
-
-Die Erhöhung des Wertes fügt ein Seite unter Benachrichtigungen hinzu.
-Die Verringerung des Wertes entfernt die letzte Benachrichtigungen.
+Die Benachrichtigungen werden auf der Seite Kanalauswahl aktiviert. Eine deaktivierte Benachrichtigung wird nicht abgespielt.
 
 <!-- DOC HelpContext="SonosBenachrichtigung" -->
 ## Benachrichtung
 
-Es können 4 Benachrichtungstöne konfiguriert werden die über ein Objekt aktiviert werden.
+Die Nummer der Benachrichtigung ist die Nummer, die über das Objekt "Benachrichtigung Nr starten" gesendet wird.
 
 
 <!-- DOC HelpContext="NotificationUrl" -->
@@ -303,8 +294,3 @@ Beispiele:
 #### Lautstärke
 
 Lautstärke für die Benachrichtigung.
-
-<!-- DOC HelpContext="Mehr-Benachrichtigungen" -->
-## (Mehr)
-
-Auf dieser Seite wird die Anzahl der Benachrichtigungen festgelegt

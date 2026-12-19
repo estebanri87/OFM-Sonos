@@ -15,6 +15,36 @@ void replaceAll(std::string& str,
     }
 }
 
+#if ARDUINO_ARCH_ESP32
+// Inhalt von <tag>...</tag> aus den DIDL-Metadaten eines Titels, XML-Maskierung aufgelöst
+static std::string metadataElement(const String& metadata, const char* tag)
+{
+    String open = String("<") + tag + ">";
+    int a = metadata.indexOf(open);
+    if (a < 0) return "";
+    a += open.length();
+    int e = metadata.indexOf(String("</") + tag + ">", a);
+    if (e < 0) return "";
+    std::string text(metadata.c_str() + a, e - a);
+    replaceAll(text, "&lt;", "<");
+    replaceAll(text, "&gt;", ">");
+    replaceAll(text, "&quot;", "\"");
+    replaceAll(text, "&apos;", "'");
+    replaceAll(text, "&amp;", "&");
+    return text;
+}
+
+void SonosChannel::status(SonosChannelStatus& out)
+{
+    portENTER_CRITICAL(&_statusMux);
+    out = _status;
+    portEXIT_CRITICAL(&_statusMux);
+    out.online = _online;
+    out.locked = _locked;
+    out.playState = _lastPlayState;
+}
+#endif
+
 SonosChannel::SonosChannel(SonosModule& sonosModule, uint8_t _channelIndex /* this parameter is used in macros, do not rename */, SonosApi& sonosApi)
     : _sonosModule(sonosModule), _name()
 {
@@ -39,6 +69,9 @@ void SonosChannel::online(bool online)
     if (_online == online)
         return;
     _online = online;
+#if ARDUINO_ARCH_ESP32
+    _statusSeq = _statusSeq + 1;
+#endif
     logInfoP("Speaker %s is now %s", _name.c_str(), _online ? "online" : "offline");
     if (!ParamSON_CHDisableOnlineMonitor)
         KoSON_CHOnline.value(_online, DPT_Alarm);
@@ -140,6 +173,17 @@ void SonosChannel::loop()
     }
     if (_locked)
         return;
+#if ARDUINO_ARCH_ESP32
+    if (_webCommand != WebNone)
+    {
+        uint8_t command = _webCommand;
+        _webCommand = WebNone;
+        if (command == WebTogglePause)
+            togglePause();
+        else if (command == WebNotification)
+            playNotification(ParamSON_CHStandardNotification);
+    }
+#endif
     if (_waitForSetNotifiationHandler != 0 && millis() - _waitForSetNotifiationHandler > 5000)
     {
         _waitForSetNotifiationHandler = 0;
@@ -154,12 +198,25 @@ void SonosChannel::loop()
 
 void SonosChannel::notificationVolumeChanged(SonosSpeaker* speaker, uint8_t volume)
 {
+#if ARDUINO_ARCH_ESP32
+    portENTER_CRITICAL(&_statusMux);
+    _status.volume = volume;
+    _status.volumeKnown = true;
+    portEXIT_CRITICAL(&_statusMux);
+    _statusSeq = _statusSeq + 1;
+#endif
     if (_singleControl && volume != (uint8_t)KoSON_CHVolumeState.value(DPT_Scaling))
         KoSON_CHVolumeState.value(volume, DPT_Scaling);
 }
 
 void SonosChannel::notificationMuteChanged(SonosSpeaker* speaker, boolean mute)
 {
+#if ARDUINO_ARCH_ESP32
+    portENTER_CRITICAL(&_statusMux);
+    _status.mute = mute;
+    portEXIT_CRITICAL(&_statusMux);
+    _statusSeq = _statusSeq + 1;
+#endif
     if (_singleControl && mute != (boolean)KoSON_CHMuteState.value(DPT_Switch))
         KoSON_CHMuteState.value(mute, DPT_Switch);
 }
@@ -211,6 +268,9 @@ void SonosChannel::notificationPlayStateChanged(SonosSpeaker* speaker, SonosApiP
         _stopCounter++;
     }
     _lastPlayState = playState;
+#if ARDUINO_ARCH_ESP32
+    _statusSeq = _statusSeq + 1;
+#endif
     _playAndTrackChangeCounter = max((unsigned int) 1, _playAndTrackChangeCounter + 1);
     if (_sonosSpeaker->findGroupCoordinator() == _sonosSpeaker)
     {
@@ -245,6 +305,12 @@ void SonosChannel::notificationGroupCoordinatorChanged(SonosSpeaker* speaker)
     auto groupCoordinator = _sonosSpeaker->findGroupCoordinator();
     if (groupCoordinator == nullptr)
         return;
+#if ARDUINO_ARCH_ESP32
+    portENTER_CRITICAL(&_statusMux);
+    _status.coordinatorIp = groupCoordinator->getSpeakerIP();
+    portEXIT_CRITICAL(&_statusMux);
+    _statusSeq = _statusSeq + 1;
+#endif
     auto playState = groupCoordinator->getPlayState();
     bool playing = playState == SonosApiPlayState::Playing || playState == SonosApiPlayState::Transitioning;
     if (_singleControl && playing != (boolean)KoSON_CHPlayFeedback.value(DPT_Start))
@@ -346,12 +412,35 @@ TagPlayState SonosChannel::isPlaying(SonosChannelPlayHandle* playHandler)
 void SonosChannel::notificationTrackChanged(SonosSpeaker* speaker, SonosTrackInfo& trackInfo)
 {
     _lastTrackInfo = trackInfo;
+#if ARDUINO_ARCH_ESP32
+    {
+        // Anzeige: bei Radio der laufende Titel des Senders, sonst "Interpret - Titel"
+        std::string text = metadataElement(trackInfo.metadata, "r:streamContent");
+        if (text.empty())
+        {
+            text = metadataElement(trackInfo.metadata, "dc:title");
+            std::string creator = metadataElement(trackInfo.metadata, "dc:creator");
+            if (!creator.empty() && !text.empty())
+                text = creator + " - " + text;
+        }
+        char title[sizeof(_status.title)];
+        size_t n = text.size() < sizeof(title) - 1 ? text.size() : sizeof(title) - 1;
+        // kein halbes UTF-8-Zeichen am Ende stehen lassen
+        while (n > 0 && ((uint8_t)text[n] & 0xC0) == 0x80) n--;
+        memcpy(title, text.data(), n);
+        title[n] = 0;
+        portENTER_CRITICAL(&_statusMux);
+        memcpy(_status.title, title, sizeof(title));
+        portEXIT_CRITICAL(&_statusMux);
+        _statusSeq = _statusSeq + 1;
+    }
+#endif
     _playAndTrackChangeCounter = max((unsigned int) 1, _playAndTrackChangeCounter + 1);
-  
+
     uint8_t sourceNumber = 0;
     if (trackInfo.uri.length() != 0)
     {
-        for (uint8_t _channelIndex = 0; _channelIndex < SONSRC_ChannelCount && _channelIndex < SONSRC_VisibleChannels && sourceNumber == 0; _channelIndex++)
+        for (uint8_t _channelIndex = 0; _channelIndex < SONSRC_ChannelCount && sourceNumber == 0; _channelIndex++)
         {
             auto sourceType = ParamSONSRC_CHSourceType;
             switch (sourceType)
@@ -560,7 +649,7 @@ void SonosChannel::processInputKo(GroupObject& ko)
         case SON_KoCHSourceNumber:
         {
             uint8_t sourceNumber = ko.value(DPT_Value_1_Ucount);
-            if (sourceNumber < 1 || sourceNumber > SONSRC_ChannelCount || sourceNumber > ParamSONSRC_VisibleChannels)
+            if (sourceNumber < 1 || sourceNumber > SONSRC_ChannelCount)
                 return;
             uint8_t _channelIndex = sourceNumber - 1;
             auto sourceType = ParamSONSRC_CHSourceType;
@@ -1284,7 +1373,11 @@ void SonosChannel::playNotification(byte notificationNumber)
     if (_locked)
         return;
 
+    if (notificationNumber < 1 || notificationNumber > SONNOT_ChannelCount)
+        return;
     auto _channelIndex = notificationNumber - 1;
+    if (!ParamSONNOT_NotificationActive)
+        return;
     _sonosSpeaker->playNotification(ParamSONNOT_NotificationUrlStr.c_str(), ParamSONNOT_NotificationVolume);
 }
 #endif

@@ -3,7 +3,9 @@
 #include "ChannelOwnerModule.h"
 #include "LedFunctionSonosOnlineState.h"
 #include "SonosApi.h"
-#if USE_ESP_ASNC_WEB_SERVER 
+#include "SonosDiscovery.h"
+#include "SonosWebPage.h"
+#if USE_ESP_ASNC_WEB_SERVER
 #include <ESPAsyncWebServer.h>
 #endif
 #ifndef OPENKNX_DUALCORE
@@ -23,7 +25,13 @@ class SonosModule : public SonosChannelOwnerModule
     bool _channelSetupCalled = false;
     volatile bool _channelSetup1Called = false;
     bool _networkConnected = false;
+    SonosDiscovery _discovery;
+#if defined(OPENKNX_WEBSERVER)
+    SonosWebPage _webPage{*this};
+#endif
   public:
+    // Suche nach Lautsprechern im Netz, genutzt von Webseite und ETS-Inbetriebnahme
+    SonosDiscovery& discovery() { return _discovery; }
 
     void setup() override;
     void setup1() override;
@@ -40,6 +48,8 @@ class SonosModule : public SonosChannelOwnerModule
     void loop1() override;
     void showHelp() override;
     bool processCommand(const std::string cmd, bool diagnoseKo) override;
+    // Gegenstelle des ETS-Inbetriebnahmeskripts (SonosModule.script.js)
+    bool processFunctionProperty(uint8_t objectIndex, uint8_t propertyId, uint8_t length, uint8_t *data, uint8_t *resultData, uint8_t &resultLength) override;
     SonosChannel* getChannel(uint8_t channelIndex);
     bool isInitialized();
 

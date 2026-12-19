@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-model href="../../../../Organization/knxprod-support/knx_project_20/knx-editor.xsd" type="application/xml" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!-- Erzeugt von tools/gen_commissioning.py - nicht von Hand ändern. -->
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20" CreatedBy="KNX MT" ToolVersion="5.1.255.16695">
+  <ManufacturerData>
+    <Manufacturer>
+      <ApplicationPrograms>
+        <ApplicationProgram>
+          <Static>
+            <ParameterTypes>
+              <ParameterType Id="%AID%_PT-SONCommName" Name="SONCommName">
+                <TypeText SizeInBit="256" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONCommModel" Name="SONCommModel">
+                <TypeText SizeInBit="192" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONCommIp" Name="SONCommIp">
+                <TypeText SizeInBit="120" Pattern="^$|^([0-9]{1,3}\.){3}[0-9]{1,3}$" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONCommGroup" Name="SONCommGroup">
+                <TypeText SizeInBit="96" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONCommStatus" Name="SONCommStatus">
+                <TypeText SizeInBit="960" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONCommResult" Name="SONCommResult">
+                <TypeText SizeInBit="16384" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONCommCount" Name="SONCommCount">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONCommChannel" Name="SONCommChannel">
+                <TypeRestriction Base="Value" SizeInBit="8" UIHint="DropDown">
+                  <Enumeration Text="–" Value="0" Id="%AID%_PT-SONCommChannel_EN-0" />
+                  <Enumeration Text="Sonos 1" Value="1" Id="%AID%_PT-SONCommChannel_EN-1" />
+                  <Enumeration Text="Sonos 2" Value="2" Id="%AID%_PT-SONCommChannel_EN-2" />
+                  <Enumeration Text="Sonos 3" Value="3" Id="%AID%_PT-SONCommChannel_EN-3" />
+                  <Enumeration Text="Sonos 4" Value="4" Id="%AID%_PT-SONCommChannel_EN-4" />
+                  <Enumeration Text="Sonos 5" Value="5" Id="%AID%_PT-SONCommChannel_EN-5" />
+                  <Enumeration Text="Sonos 6" Value="6" Id="%AID%_PT-SONCommChannel_EN-6" />
+                  <Enumeration Text="Sonos 7" Value="7" Id="%AID%_PT-SONCommChannel_EN-7" />
+                  <Enumeration Text="Sonos 8" Value="8" Id="%AID%_PT-SONCommChannel_EN-8" />
+                  <Enumeration Text="Sonos 9" Value="9" Id="%AID%_PT-SONCommChannel_EN-9" />
+                  <Enumeration Text="Sonos 10" Value="10" Id="%AID%_PT-SONCommChannel_EN-10" />
+                  <Enumeration Text="Sonos 11" Value="11" Id="%AID%_PT-SONCommChannel_EN-11" />
+                  <Enumeration Text="Sonos 12" Value="12" Id="%AID%_PT-SONCommChannel_EN-12" />
+                  <Enumeration Text="Sonos 13" Value="13" Id="%AID%_PT-SONCommChannel_EN-13" />
+                  <Enumeration Text="Sonos 14" Value="14" Id="%AID%_PT-SONCommChannel_EN-14" />
+                  <Enumeration Text="Sonos 15" Value="15" Id="%AID%_PT-SONCommChannel_EN-15" />
+                  <Enumeration Text="Sonos 16" Value="16" Id="%AID%_PT-SONCommChannel_EN-16" />
+                  <Enumeration Text="Sonos 17" Value="17" Id="%AID%_PT-SONCommChannel_EN-17" />
+                  <Enumeration Text="Sonos 18" Value="18" Id="%AID%_PT-SONCommChannel_EN-18" />
+                  <Enumeration Text="Sonos 19" Value="19" Id="%AID%_PT-SONCommChannel_EN-19" />
+                  <Enumeration Text="Sonos 20" Value="20" Id="%AID%_PT-SONCommChannel_EN-20" />
+                  <Enumeration Text="Sonos 21" Value="21" Id="%AID%_PT-SONCommChannel_EN-21" />
+                  <Enumeration Text="Sonos 22" Value="22" Id="%AID%_PT-SONCommChannel_EN-22" />
+                  <Enumeration Text="Sonos 23" Value="23" Id="%AID%_PT-SONCommChannel_EN-23" />
+                  <Enumeration Text="Sonos 24" Value="24" Id="%AID%_PT-SONCommChannel_EN-24" />
+                  <Enumeration Text="Sonos 25" Value="25" Id="%AID%_PT-SONCommChannel_EN-25" />
+                  <Enumeration Text="Sonos 26" Value="26" Id="%AID%_PT-SONCommChannel_EN-26" />
+                  <Enumeration Text="Sonos 27" Value="27" Id="%AID%_PT-SONCommChannel_EN-27" />
+                  <Enumeration Text="Sonos 28" Value="28" Id="%AID%_PT-SONCommChannel_EN-28" />
+                  <Enumeration Text="Sonos 29" Value="29" Id="%AID%_PT-SONCommChannel_EN-29" />
+                  <Enumeration Text="Sonos 30" Value="30" Id="%AID%_PT-SONCommChannel_EN-30" />
+                </TypeRestriction>
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="%AID%_P-%TT%99001" Name="CommStatus" ParameterType="%AID%_PT-SONCommStatus" Text="Status" Value="" Access="None" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%99002" Name="CommResult" ParameterType="%AID%_PT-SONCommResult" Text="Übernahme-Resultat" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%99003" Name="CommCount" ParameterType="%AID%_PT-SONCommCount" Text="Anzahl Lautsprecher" Value="0" Access="None" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90101" Name="Comm01Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90102" Name="Comm01Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90103" Name="Comm01Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90104" Name="Comm01Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90105" Name="Comm01Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90201" Name="Comm02Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90202" Name="Comm02Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90203" Name="Comm02Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90204" Name="Comm02Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90205" Name="Comm02Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90301" Name="Comm03Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90302" Name="Comm03Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90303" Name="Comm03Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90304" Name="Comm03Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90305" Name="Comm03Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90401" Name="Comm04Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90402" Name="Comm04Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90403" Name="Comm04Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90404" Name="Comm04Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90405" Name="Comm04Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90501" Name="Comm05Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90502" Name="Comm05Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90503" Name="Comm05Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90504" Name="Comm05Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90505" Name="Comm05Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90601" Name="Comm06Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90602" Name="Comm06Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90603" Name="Comm06Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90604" Name="Comm06Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90605" Name="Comm06Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90701" Name="Comm07Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90702" Name="Comm07Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90703" Name="Comm07Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90704" Name="Comm07Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90705" Name="Comm07Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90801" Name="Comm08Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90802" Name="Comm08Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90803" Name="Comm08Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90804" Name="Comm08Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90805" Name="Comm08Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90901" Name="Comm09Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90902" Name="Comm09Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90903" Name="Comm09Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90904" Name="Comm09Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%90905" Name="Comm09Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91001" Name="Comm10Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91002" Name="Comm10Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91003" Name="Comm10Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91004" Name="Comm10Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91005" Name="Comm10Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91101" Name="Comm11Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91102" Name="Comm11Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91103" Name="Comm11Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91104" Name="Comm11Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91105" Name="Comm11Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91201" Name="Comm12Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91202" Name="Comm12Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91203" Name="Comm12Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91204" Name="Comm12Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91205" Name="Comm12Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91301" Name="Comm13Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91302" Name="Comm13Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91303" Name="Comm13Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91304" Name="Comm13Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91305" Name="Comm13Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91401" Name="Comm14Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91402" Name="Comm14Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91403" Name="Comm14Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91404" Name="Comm14Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91405" Name="Comm14Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91501" Name="Comm15Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91502" Name="Comm15Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91503" Name="Comm15Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91504" Name="Comm15Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91505" Name="Comm15Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91601" Name="Comm16Name" ParameterType="%AID%_PT-SONCommName" Text="Raum" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91602" Name="Comm16Model" ParameterType="%AID%_PT-SONCommModel" Text="Modell" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91603" Name="Comm16Ip" ParameterType="%AID%_PT-SONCommIp" Text="IP-Adresse" Value="" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91604" Name="Comm16Group" ParameterType="%AID%_PT-SONCommGroup" Text="Gruppe" Value="" Access="Read" op:configTransfer="never" />
+              <Parameter Id="%AID%_P-%TT%91605" Name="Comm16Channel" ParameterType="%AID%_PT-SONCommChannel" Text="Kanal" Value="0" op:configTransfer="never" />
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="%AID%_P-%TT%99001_R-%TT%9900101" RefId="%AID%_P-%TT%99001" />
+              <ParameterRef Id="%AID%_P-%TT%99002_R-%TT%9900201" RefId="%AID%_P-%TT%99002" />
+              <ParameterRef Id="%AID%_P-%TT%99003_R-%TT%9900301" RefId="%AID%_P-%TT%99003" />
+              <ParameterRef Id="%AID%_P-%TT%90101_R-%TT%9010101" RefId="%AID%_P-%TT%90101" />
+              <ParameterRef Id="%AID%_P-%TT%90102_R-%TT%9010201" RefId="%AID%_P-%TT%90102" />
+              <ParameterRef Id="%AID%_P-%TT%90103_R-%TT%9010301" RefId="%AID%_P-%TT%90103" />
+              <ParameterRef Id="%AID%_P-%TT%90104_R-%TT%9010401" RefId="%AID%_P-%TT%90104" />
+              <ParameterRef Id="%AID%_P-%TT%90105_R-%TT%9010501" RefId="%AID%_P-%TT%90105" />
+              <ParameterRef Id="%AID%_P-%TT%90201_R-%TT%9020101" RefId="%AID%_P-%TT%90201" />
+              <ParameterRef Id="%AID%_P-%TT%90202_R-%TT%9020201" RefId="%AID%_P-%TT%90202" />
+              <ParameterRef Id="%AID%_P-%TT%90203_R-%TT%9020301" RefId="%AID%_P-%TT%90203" />
+              <ParameterRef Id="%AID%_P-%TT%90204_R-%TT%9020401" RefId="%AID%_P-%TT%90204" />
+              <ParameterRef Id="%AID%_P-%TT%90205_R-%TT%9020501" RefId="%AID%_P-%TT%90205" />
+              <ParameterRef Id="%AID%_P-%TT%90301_R-%TT%9030101" RefId="%AID%_P-%TT%90301" />
+              <ParameterRef Id="%AID%_P-%TT%90302_R-%TT%9030201" RefId="%AID%_P-%TT%90302" />
+              <ParameterRef Id="%AID%_P-%TT%90303_R-%TT%9030301" RefId="%AID%_P-%TT%90303" />
+              <ParameterRef Id="%AID%_P-%TT%90304_R-%TT%9030401" RefId="%AID%_P-%TT%90304" />
+              <ParameterRef Id="%AID%_P-%TT%90305_R-%TT%9030501" RefId="%AID%_P-%TT%90305" />
+              <ParameterRef Id="%AID%_P-%TT%90401_R-%TT%9040101" RefId="%AID%_P-%TT%90401" />
+              <ParameterRef Id="%AID%_P-%TT%90402_R-%TT%9040201" RefId="%AID%_P-%TT%90402" />
+              <ParameterRef Id="%AID%_P-%TT%90403_R-%TT%9040301" RefId="%AID%_P-%TT%90403" />
+              <ParameterRef Id="%AID%_P-%TT%90404_R-%TT%9040401" RefId="%AID%_P-%TT%90404" />
+              <ParameterRef Id="%AID%_P-%TT%90405_R-%TT%9040501" RefId="%AID%_P-%TT%90405" />
+              <ParameterRef Id="%AID%_P-%TT%90501_R-%TT%9050101" RefId="%AID%_P-%TT%90501" />
+              <ParameterRef Id="%AID%_P-%TT%90502_R-%TT%9050201" RefId="%AID%_P-%TT%90502" />
+              <ParameterRef Id="%AID%_P-%TT%90503_R-%TT%9050301" RefId="%AID%_P-%TT%90503" />
+              <ParameterRef Id="%AID%_P-%TT%90504_R-%TT%9050401" RefId="%AID%_P-%TT%90504" />
+              <ParameterRef Id="%AID%_P-%TT%90505_R-%TT%9050501" RefId="%AID%_P-%TT%90505" />
+              <ParameterRef Id="%AID%_P-%TT%90601_R-%TT%9060101" RefId="%AID%_P-%TT%90601" />
+              <ParameterRef Id="%AID%_P-%TT%90602_R-%TT%9060201" RefId="%AID%_P-%TT%90602" />
+              <ParameterRef Id="%AID%_P-%TT%90603_R-%TT%9060301" RefId="%AID%_P-%TT%90603" />
+              <ParameterRef Id="%AID%_P-%TT%90604_R-%TT%9060401" RefId="%AID%_P-%TT%90604" />
+              <ParameterRef Id="%AID%_P-%TT%90605_R-%TT%9060501" RefId="%AID%_P-%TT%90605" />
+              <ParameterRef Id="%AID%_P-%TT%90701_R-%TT%9070101" RefId="%AID%_P-%TT%90701" />
+              <ParameterRef Id="%AID%_P-%TT%90702_R-%TT%9070201" RefId="%AID%_P-%TT%90702" />
+              <ParameterRef Id="%AID%_P-%TT%90703_R-%TT%9070301" RefId="%AID%_P-%TT%90703" />
+              <ParameterRef Id="%AID%_P-%TT%90704_R-%TT%9070401" RefId="%AID%_P-%TT%90704" />
+              <ParameterRef Id="%AID%_P-%TT%90705_R-%TT%9070501" RefId="%AID%_P-%TT%90705" />
+              <ParameterRef Id="%AID%_P-%TT%90801_R-%TT%9080101" RefId="%AID%_P-%TT%90801" />
+              <ParameterRef Id="%AID%_P-%TT%90802_R-%TT%9080201" RefId="%AID%_P-%TT%90802" />
+              <ParameterRef Id="%AID%_P-%TT%90803_R-%TT%9080301" RefId="%AID%_P-%TT%90803" />
+              <ParameterRef Id="%AID%_P-%TT%90804_R-%TT%9080401" RefId="%AID%_P-%TT%90804" />
+              <ParameterRef Id="%AID%_P-%TT%90805_R-%TT%9080501" RefId="%AID%_P-%TT%90805" />
+              <ParameterRef Id="%AID%_P-%TT%90901_R-%TT%9090101" RefId="%AID%_P-%TT%90901" />
+              <ParameterRef Id="%AID%_P-%TT%90902_R-%TT%9090201" RefId="%AID%_P-%TT%90902" />
+              <ParameterRef Id="%AID%_P-%TT%90903_R-%TT%9090301" RefId="%AID%_P-%TT%90903" />
+              <ParameterRef Id="%AID%_P-%TT%90904_R-%TT%9090401" RefId="%AID%_P-%TT%90904" />
+              <ParameterRef Id="%AID%_P-%TT%90905_R-%TT%9090501" RefId="%AID%_P-%TT%90905" />
+              <ParameterRef Id="%AID%_P-%TT%91001_R-%TT%9100101" RefId="%AID%_P-%TT%91001" />
+              <ParameterRef Id="%AID%_P-%TT%91002_R-%TT%9100201" RefId="%AID%_P-%TT%91002" />
+              <ParameterRef Id="%AID%_P-%TT%91003_R-%TT%9100301" RefId="%AID%_P-%TT%91003" />
+              <ParameterRef Id="%AID%_P-%TT%91004_R-%TT%9100401" RefId="%AID%_P-%TT%91004" />
+              <ParameterRef Id="%AID%_P-%TT%91005_R-%TT%9100501" RefId="%AID%_P-%TT%91005" />
+              <ParameterRef Id="%AID%_P-%TT%91101_R-%TT%9110101" RefId="%AID%_P-%TT%91101" />
+              <ParameterRef Id="%AID%_P-%TT%91102_R-%TT%9110201" RefId="%AID%_P-%TT%91102" />
+              <ParameterRef Id="%AID%_P-%TT%91103_R-%TT%9110301" RefId="%AID%_P-%TT%91103" />
+              <ParameterRef Id="%AID%_P-%TT%91104_R-%TT%9110401" RefId="%AID%_P-%TT%91104" />
+              <ParameterRef Id="%AID%_P-%TT%91105_R-%TT%9110501" RefId="%AID%_P-%TT%91105" />
+              <ParameterRef Id="%AID%_P-%TT%91201_R-%TT%9120101" RefId="%AID%_P-%TT%91201" />
+              <ParameterRef Id="%AID%_P-%TT%91202_R-%TT%9120201" RefId="%AID%_P-%TT%91202" />
+              <ParameterRef Id="%AID%_P-%TT%91203_R-%TT%9120301" RefId="%AID%_P-%TT%91203" />
+              <ParameterRef Id="%AID%_P-%TT%91204_R-%TT%9120401" RefId="%AID%_P-%TT%91204" />
+              <ParameterRef Id="%AID%_P-%TT%91205_R-%TT%9120501" RefId="%AID%_P-%TT%91205" />
+              <ParameterRef Id="%AID%_P-%TT%91301_R-%TT%9130101" RefId="%AID%_P-%TT%91301" />
+              <ParameterRef Id="%AID%_P-%TT%91302_R-%TT%9130201" RefId="%AID%_P-%TT%91302" />
+              <ParameterRef Id="%AID%_P-%TT%91303_R-%TT%9130301" RefId="%AID%_P-%TT%91303" />
+              <ParameterRef Id="%AID%_P-%TT%91304_R-%TT%9130401" RefId="%AID%_P-%TT%91304" />
+              <ParameterRef Id="%AID%_P-%TT%91305_R-%TT%9130501" RefId="%AID%_P-%TT%91305" />
+              <ParameterRef Id="%AID%_P-%TT%91401_R-%TT%9140101" RefId="%AID%_P-%TT%91401" />
+              <ParameterRef Id="%AID%_P-%TT%91402_R-%TT%9140201" RefId="%AID%_P-%TT%91402" />
+              <ParameterRef Id="%AID%_P-%TT%91403_R-%TT%9140301" RefId="%AID%_P-%TT%91403" />
+              <ParameterRef Id="%AID%_P-%TT%91404_R-%TT%9140401" RefId="%AID%_P-%TT%91404" />
+              <ParameterRef Id="%AID%_P-%TT%91405_R-%TT%9140501" RefId="%AID%_P-%TT%91405" />
+              <ParameterRef Id="%AID%_P-%TT%91501_R-%TT%9150101" RefId="%AID%_P-%TT%91501" />
+              <ParameterRef Id="%AID%_P-%TT%91502_R-%TT%9150201" RefId="%AID%_P-%TT%91502" />
+              <ParameterRef Id="%AID%_P-%TT%91503_R-%TT%9150301" RefId="%AID%_P-%TT%91503" />
+              <ParameterRef Id="%AID%_P-%TT%91504_R-%TT%9150401" RefId="%AID%_P-%TT%91504" />
+              <ParameterRef Id="%AID%_P-%TT%91505_R-%TT%9150501" RefId="%AID%_P-%TT%91505" />
+              <ParameterRef Id="%AID%_P-%TT%91601_R-%TT%9160101" RefId="%AID%_P-%TT%91601" />
+              <ParameterRef Id="%AID%_P-%TT%91602_R-%TT%9160201" RefId="%AID%_P-%TT%91602" />
+              <ParameterRef Id="%AID%_P-%TT%91603_R-%TT%9160301" RefId="%AID%_P-%TT%91603" />
+              <ParameterRef Id="%AID%_P-%TT%91604_R-%TT%9160401" RefId="%AID%_P-%TT%91604" />
+              <ParameterRef Id="%AID%_P-%TT%91605_R-%TT%9160501" RefId="%AID%_P-%TT%91605" />
+            </ParameterRefs>
+          </Static>
+          <Dynamic>
+            <Channel>
+              <ParameterBlock Id="%AID%_PB-nnn" Name="SonosCommissioning" Text="Inbetriebnahme" Icon="import" HelpContext="SON-Inbetriebnahme">
+                <!-- Versteckt: der Zählparameter muss im Dynamic-Teil stehen, damit die choose-Abfrage greift -->
+                <ParameterRefRef RefId="%AID%_P-%TT%99003_R-%TT%9900301" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Lautsprecher suchen und zuordnen" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Das Gerät muss mit dieser Applikation programmiert und mit dem Netzwerk verbunden sein. Die Tabelle dieser Seite wird nur im ETS-Projekt gespeichert und nicht in das Gerät geladen." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="1. Lautsprecher im Netz suchen" UIHint="Headline" />
+                <Button Id="%AID%_B-%TT%00001" Text="Lautsprecher suchen" EventHandler="SON_btnCommSearch" EventHandlerOnline="ConnectionOriented" EventHandlerParameters="{ }" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="{{0:Noch nicht gesucht.}}" TextParameterRefId="%AID%_P-%TT%99001_R-%TT%9900101" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="2. Kanäle zuordnen" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Je Lautsprecher den Kanal wählen. Lautsprecher, deren IP-Adresse schon in einem Kanal steht, sind nach der Suche vorbelegt, die übrigen mit dem nächsten freien Kanal." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Stereopaare und Surround-Sets erscheinen als ein Lautsprecher. Es werden bis zu 16 Lautsprecher angezeigt." UIHint="Information" />
+                <choose ParamRefId="%AID%_P-%TT%99003_R-%TT%9900301">
+                  <when test="0">
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Keine Einträge." />
+                  </when>
+                  <when test="&gt;0">
+                    <ParameterBlock Id="%AID%_PB-%TT%CT1" Name="SONCommTable" Inline="true" Layout="Table" HelpContext="SON-Inbetriebnahme">
+                      <Rows>
+                        <Row Id="%AID%_PB-%TT%CT1_R-1" Name="R1" Text="1" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-2" Name="R2" Text="2" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-3" Name="R3" Text="3" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-4" Name="R4" Text="4" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-5" Name="R5" Text="5" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-6" Name="R6" Text="6" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-7" Name="R7" Text="7" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-8" Name="R8" Text="8" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-9" Name="R9" Text="9" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-10" Name="R10" Text="10" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-11" Name="R11" Text="11" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-12" Name="R12" Text="12" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-13" Name="R13" Text="13" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-14" Name="R14" Text="14" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-15" Name="R15" Text="15" />
+                        <Row Id="%AID%_PB-%TT%CT1_R-16" Name="R16" Text="16" />
+                      </Rows>
+                      <Columns>
+                        <Column Id="%AID%_PB-%TT%CT1_C-1" Name="C1" Text="Raum" Width="28%" />
+                        <Column Id="%AID%_PB-%TT%CT1_C-2" Name="C2" Text="Modell" Width="22%" />
+                        <Column Id="%AID%_PB-%TT%CT1_C-3" Name="C3" Text="IP-Adresse" Width="18%" />
+                        <Column Id="%AID%_PB-%TT%CT1_C-4" Name="C4" Text="Gruppe" Width="14%" />
+                        <Column Id="%AID%_PB-%TT%CT1_C-5" Name="C5" Text="Kanal" Width="18%" />
+                      </Columns>
+                      <ParameterRefRef RefId="%AID%_P-%TT%90101_R-%TT%9010101" Cell="1,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90102_R-%TT%9010201" Cell="1,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90103_R-%TT%9010301" Cell="1,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90104_R-%TT%9010401" Cell="1,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90105_R-%TT%9010501" Cell="1,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90201_R-%TT%9020101" Cell="2,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90202_R-%TT%9020201" Cell="2,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90203_R-%TT%9020301" Cell="2,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90204_R-%TT%9020401" Cell="2,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90205_R-%TT%9020501" Cell="2,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90301_R-%TT%9030101" Cell="3,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90302_R-%TT%9030201" Cell="3,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90303_R-%TT%9030301" Cell="3,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90304_R-%TT%9030401" Cell="3,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90305_R-%TT%9030501" Cell="3,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90401_R-%TT%9040101" Cell="4,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90402_R-%TT%9040201" Cell="4,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90403_R-%TT%9040301" Cell="4,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90404_R-%TT%9040401" Cell="4,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90405_R-%TT%9040501" Cell="4,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90501_R-%TT%9050101" Cell="5,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90502_R-%TT%9050201" Cell="5,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90503_R-%TT%9050301" Cell="5,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90504_R-%TT%9050401" Cell="5,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90505_R-%TT%9050501" Cell="5,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90601_R-%TT%9060101" Cell="6,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90602_R-%TT%9060201" Cell="6,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90603_R-%TT%9060301" Cell="6,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90604_R-%TT%9060401" Cell="6,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90605_R-%TT%9060501" Cell="6,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90701_R-%TT%9070101" Cell="7,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90702_R-%TT%9070201" Cell="7,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90703_R-%TT%9070301" Cell="7,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90704_R-%TT%9070401" Cell="7,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90705_R-%TT%9070501" Cell="7,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90801_R-%TT%9080101" Cell="8,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90802_R-%TT%9080201" Cell="8,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90803_R-%TT%9080301" Cell="8,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90804_R-%TT%9080401" Cell="8,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90805_R-%TT%9080501" Cell="8,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90901_R-%TT%9090101" Cell="9,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90902_R-%TT%9090201" Cell="9,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90903_R-%TT%9090301" Cell="9,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90904_R-%TT%9090401" Cell="9,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%90905_R-%TT%9090501" Cell="9,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91001_R-%TT%9100101" Cell="10,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91002_R-%TT%9100201" Cell="10,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91003_R-%TT%9100301" Cell="10,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91004_R-%TT%9100401" Cell="10,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91005_R-%TT%9100501" Cell="10,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91101_R-%TT%9110101" Cell="11,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91102_R-%TT%9110201" Cell="11,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91103_R-%TT%9110301" Cell="11,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91104_R-%TT%9110401" Cell="11,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91105_R-%TT%9110501" Cell="11,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91201_R-%TT%9120101" Cell="12,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91202_R-%TT%9120201" Cell="12,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91203_R-%TT%9120301" Cell="12,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91204_R-%TT%9120401" Cell="12,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91205_R-%TT%9120501" Cell="12,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91301_R-%TT%9130101" Cell="13,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91302_R-%TT%9130201" Cell="13,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91303_R-%TT%9130301" Cell="13,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91304_R-%TT%9130401" Cell="13,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91305_R-%TT%9130501" Cell="13,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91401_R-%TT%9140101" Cell="14,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91402_R-%TT%9140201" Cell="14,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91403_R-%TT%9140301" Cell="14,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91404_R-%TT%9140401" Cell="14,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91405_R-%TT%9140501" Cell="14,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91501_R-%TT%9150101" Cell="15,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91502_R-%TT%9150201" Cell="15,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91503_R-%TT%9150301" Cell="15,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91504_R-%TT%9150401" Cell="15,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91505_R-%TT%9150501" Cell="15,5" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91601_R-%TT%9160101" Cell="16,1" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91602_R-%TT%9160201" Cell="16,2" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91603_R-%TT%9160301" Cell="16,3" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91604_R-%TT%9160401" Cell="16,4" />
+                      <ParameterRefRef RefId="%AID%_P-%TT%91605_R-%TT%9160501" Cell="16,5" />
+                    </ParameterBlock>
+                  </when>
+                </choose>
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="3. In Kanäle übernehmen" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Überträgt die IP-Adresse in die gewählten Kanäle. Deaktivierte Kanäle werden mit der Verwendung Einzel- und Gruppensteuerung aktiviert, leere Beschreibungen erhalten den Raumnamen." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Ist ein Kanal doppelt gewählt, wird nichts übernommen. Danach das Gerät neu programmieren." UIHint="Information" />
+                <Button Id="%AID%_B-%TT%00002" Text="In Kanäle übernehmen" EventHandler="SON_btnCommApply" EventHandlerParameters="{ }" />
+                <ParameterRefRef RefId="%AID%_P-%TT%99002_R-%TT%9900201" HelpContext="SON-Inbetriebnahme" />
+              </ParameterBlock>
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

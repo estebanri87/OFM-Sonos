@@ -6,6 +6,19 @@
 #include "SonosChannelPlayHandle.h"
 class SonosModule;
 
+// Zustand eines Kanals für die Webseite. Nur zwischengespeicherte Werte, keine Abfrage beim Lautsprecher.
+struct SonosChannelStatus
+{
+    bool online = false;
+    bool locked = false;
+    uint8_t playState = 0;     // SonosApiPlayState
+    bool volumeKnown = false;  // erst nach der ersten Rückmeldung des Lautsprechers
+    uint8_t volume = 0;
+    bool mute = false;
+    uint32_t coordinatorIp = 0; // 0 = unbekannt, eigene IP = spielt allein oder führt die Gruppe
+    char title[96] = "";
+};
+
 class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHandler
 {
     private:
@@ -24,6 +37,13 @@ class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHand
         unsigned long _stopCounter = 0;
         unsigned long _waitForSetNotifiationHandler = 0;
         unsigned int _playAndTrackChangeCounter = 1;
+#if ARDUINO_ARCH_ESP32
+        // Die Rückmeldungen kommen aus dem Server-Task der Sonos-Bibliothek, gelesen wird im loop().
+        portMUX_TYPE _statusMux = portMUX_INITIALIZER_UNLOCKED;
+        SonosChannelStatus _status;
+        volatile uint32_t _statusSeq = 1;
+        volatile uint8_t _webCommand = 0;
+#endif
         void notificationVolumeChanged(SonosSpeaker* speaker, uint8_t volume) override;
         void notificationMuteChanged(SonosSpeaker* speaker, boolean mute) override;
         void notificationGroupVolumeChanged(SonosSpeaker* speaker, uint8_t volume) override;
@@ -68,5 +88,13 @@ class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHand
         TagPlayState isPlaying(SonosChannelPlayHandle* playHandler);
         uint8_t getChannelIndex();
         bool isOnline() const;
-   
+#if ARDUINO_ARCH_ESP32
+        enum WebCommand : uint8_t { WebNone = 0, WebTogglePause = 1, WebNotification = 2 };
+        void status(SonosChannelStatus& out);
+        // zählt bei jeder Änderung des Zustands hoch
+        uint32_t statusSeq() const { return _statusSeq; }
+        // Auftrag der Webseite; wird im loop() des Kanals ausgeführt, weil er auf den Lautsprecher wartet
+        void requestWebCommand(WebCommand command) { _webCommand = command; }
+#endif
+
 };

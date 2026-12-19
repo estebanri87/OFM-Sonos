@@ -37,10 +37,68 @@ void SonosModule::setup()
 #ifdef OPENKNX_SONOS_DEBUG
     _sonosApi.setDebugSerial(_debugWriter);
 #endif
-    initialize(ParamSON_VisibleChannels);
+    initialize(SON_ChannelCount);
    
     SonosChannelOwnerModule::setup();
     _channelSetupCalled = true;
+#if defined(OPENKNX_WEBSERVER)
+    _webPage.setup();
+#endif
+}
+
+// ETS-Inbetriebnahme: 0x9E gehört Common, 0xA0 Logik/Netzwerk, 0xA1 SolarmanPV, 0xA2 IPCamera,
+// 0xA3 HueGateway, 0xA4 GoodWe.
+static const uint8_t FunctionObject = 0xA5;
+static const uint8_t FunctionProperty = 1;
+
+bool SonosModule::processFunctionProperty(uint8_t objectIndex, uint8_t propertyId, uint8_t length, uint8_t *data, uint8_t *resultData, uint8_t &resultLength)
+{
+    if (objectIndex != FunctionObject || propertyId != FunctionProperty || length < 1)
+        return false;
+    switch (data[0])
+    {
+        case 1: // Suche starten; sie läuft in einem eigenen Task, die ETS fragt den Stand ab
+            _discovery.start();
+            resultData[0] = 0;
+            resultData[1] = 0;
+            resultLength = 2;
+            return true;
+        case 2: // Status
+            resultData[0] = 0;
+            resultData[1] = _discovery.running() ? 0 : 1;
+            resultData[2] = _discovery.error();
+            resultData[3] = _discovery.count();
+            resultLength = 4;
+            return true;
+        case 3: // einen gefundenen Lautsprecher abholen: IP, Gruppe, führt, Name, Modell
+        {
+            SonosFoundSpeaker found;
+            if (length < 2 || !_discovery.get(data[1], found))
+            {
+                resultData[0] = 1;
+                resultLength = 1;
+                return true;
+            }
+            IPAddress ip(found.ip);
+            uint8_t pos = 0;
+            resultData[pos++] = 0;
+            for (uint8_t i = 0; i < 4; i++)
+                resultData[pos++] = ip[i];
+            resultData[pos++] = found.group;
+            resultData[pos++] = found.coordinator ? 1 : 0;
+            const char *texts[] = {found.name, found.model};
+            for (const char *text : texts)
+            {
+                uint8_t textLength = strlen(text);
+                resultData[pos++] = textLength;
+                memcpy(resultData + pos, text, textLength);
+                pos += textLength;
+            }
+            resultLength = pos;
+            return true;
+        }
+    }
+    return false;
 }
 
 void SonosModule::setup1()
@@ -215,6 +273,9 @@ void SonosModule::loop()
         return;
     }
     SonosChannelOwnerModule::loop();
+#if defined(OPENKNX_WEBSERVER)
+    _webPage.loop();
+#endif
 }
 
 void SonosModule::loop1()

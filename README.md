@@ -4,6 +4,10 @@ This module provides function to control of Sonsos speaker via the unoffical loc
 
 ## Release Notes
 
+- 0.6 Feature: Kanalauswahl nach OpenKNX-Standard für Lautsprecher, Tonquellen und Benachrichtigungen (kein Schieberegler, kein (mehr)-Tab)
+- 0.6 Feature: ETS-Seite Inbetriebnahme: Lautsprecher im Netz suchen und in Kanäle übernehmen
+- 0.6 Feature: Webseite /son mit Livestatus, Lautsprechersuche und Testknöpfen (mit OPENKNX_WEBSERVER)
+- 0.6 Change: Benachrichtigungen müssen in der Kanalauswahl aktiviert werden, deaktivierte werden nicht abgespielt
 - 0.5.1 Fix: Disabled sonos online check is still active
 - 0.5.1 Debug: Improve error logging
 - 0.5.1 Fix: Memory leak in case of errors

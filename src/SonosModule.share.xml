@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <?xml-model href="../../../../Organization/knxprod-support/knx_project_20/knx-editor.xsd" type="application/xml" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/14" CreatedBy="KNX MT" ToolVersion="5.1.255.16695">
-  <op:config name="%SON_NumChannelsDefault%" value="0" />
+  <!-- Hilfsfunktionen des Inbetriebnahmeskripts ruft kein EventHandler direkt auf -->
+  <op:nowarn id="3" regex="SON_comm" />
   
   <ManufacturerData>
     <Manufacturer>
@@ -17,21 +18,24 @@
 								</TypeRestriction>
 							</ParameterType>
 
-              <ParameterType Id="%AID%_PT-SONNumChannels" Name="SONNumChannels">
-								<TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="%N%" />
-							</ParameterType>
-              <ParameterType Id="%AID%_PT-SONNumChannelsWithout0" Name="SONNumChannelsWithout0">
-								<TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="%N%" />
-							</ParameterType>
               <ParameterType Id="%AID%_PT-SONSonosChannelUsage" Name="SONSonosChannelUsage" op:headerExport="enum">
                 <TypeRestriction Base="Value" SizeInBit="7">
-                  <Enumeration Text="Inaktiv"                          Value="0" Id="%ENID%" op:headerName="Disabled"/>
+                  <Enumeration Text="Deaktiviert"                          Value="0" Id="%ENID%" op:headerName="Disabled"/>
                   <Enumeration Text="Einzelsteuerung"                  Value="2" Id="%ENID%" op:headerName="SingleControl"/>
                   <Enumeration Text="Gruppensteuerung"                 Value="3" Id="%ENID%" op:headerName="GroupControl"/>
                   <Enumeration Text="Einzel- und Gruppensteurung"      Value="4" Id="%ENID%" op:headerName="SingleAndGroupControl"/>
                   <Enumeration Text="Nur Gruppenteilnehmer"            Value="5" Id="%ENID%" op:headerName="GroupOnly"/>            
                 </TypeRestriction>
               </ParameterType>   
+              <!-- TypeSelect (Kanal-Tab, ohne Deaktiviert) -->
+              <ParameterType Id="%AID%_PT-SONSonosUsageSelect" Name="SONSonosUsageSelect">
+                <TypeRestriction Base="Value" SizeInBit="7">
+                  <Enumeration Text="Einzelsteuerung"                  Value="2" Id="%ENID%" />
+                  <Enumeration Text="Gruppensteuerung"                 Value="3" Id="%ENID%" />
+                  <Enumeration Text="Einzel- und Gruppensteurung"      Value="4" Id="%ENID%" />
+                  <Enumeration Text="Nur Gruppenteilnehmer"            Value="5" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
               <ParameterType Id="%AID%_PT-SONSonosName" Name="SONSonosName">
                 <TypeText SizeInBit="160" /> <!-- 20 characters -->
               </ParameterType>
@@ -43,25 +47,23 @@
               </ParameterType>   
               
 
+              <op:include href="SonosModule.commissioning.parts.xml" xpath="//ParameterTypes/*" prefix="SON" />
             </ParameterTypes>
             <Parameters>
-            <!-- Base Settings -->
-            <Union SizeInBit="8">
-              <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
-              <!-- Number of channels -->
-              <Parameter Id="%AID%_UP-%TT%00000" Name="VisibleChannels" ParameterType="%AID%_PT-SONNumChannels" Offset="0" BitOffset="0" Text="Anzahl der Lautsprecher" Value="%SON_NumChannelsDefault%" SuffixText=" von %N%" />
-            </Union>
          
+              <op:include href="SonosModule.commissioning.parts.xml" xpath="//Parameters/*" prefix="SON" />
             </Parameters>
             <ParameterRefs>
-            	<!-- Number of channels -->
-							<ParameterRef Id="%AID%_UP-%TT%00000_R-%TT%0000001" RefId="%AID%_UP-%TT%00000" />
 					
+              <op:include href="SonosModule.commissioning.parts.xml" xpath="//ParameterRefs/*" prefix="SON" />
             </ParameterRefs>
             <ComObjectTable>
             </ComObjectTable>
             <ComObjectRefs>
             </ComObjectRefs>
+            <Script>
+              <op:include href="SonosModule.script.js" prefix="SON" type="script" />
+            </Script>
             <Extension>
               <Baggage RefId="%FILE-HELP-de%" />
               <Baggage RefId="%FILE-ICONS%" />
@@ -75,39 +77,32 @@
 								<ParameterSeparator Id="%AID%_PS-nnn" Text="Sonos" UIHint="Headline" />
 								<ParameterSeparator Id="%AID%_PS-nnn" Text="Version: %ModuleVersion%" />
 
-								<ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
-
-								<!-- SON Client Kanalauswahl -->
-								<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanalauswahl" UIHint="Headline" />
-								
-                <!-- Kanalanzahl -->
-								<ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%00000_R-%TT%0000001" HelpContext="%DOC%" />
-
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Es muss jeder Sonos Lautsprecher definiert werden, auch dann wenn keine direkte Steuerung geplant ist. Stereopaare zählen als ein Lautsprecher." UIHint="Information" />
-                  
-            
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
-             
-               
-
               </ParameterBlock>
-   
-              <op:include href="SonosModule.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/*" type="template" prefix="SON" IsInner="true" />
-           
-							<!-- More Page -->
-							<choose ParamRefId="%AID%_UP-%TT%00000_R-%TT%0000001">
-								<when test="&lt;%N%">
-									<ParameterBlock Id="%AID%_PB-nnn" Name="SONAdditionalChannels" Text="(mehr)" Icon="dots-horizontal" HelpContext="SON-Mehr-Lautsprecher" >
-										<ParameterSeparator Id="%AID%_PS-nnn" Text="Lautsprecher" UIHint="Headline" />
-										<!-- Kanalanzahl -->
-                    <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%00000_R-%TT%0000001" HelpContext="%DOC%" />
 
-                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Es muss jeder Sonos Lautsprecher definiert werden, auch dann wenn keine direkte Steuerung geplant ist. Stereopaare zählen als ein Lautsprecher." UIHint="Information" />
-               
-										<!-- HelpContext="BASE-Verfuegbare-Kanaele" IndentLevel="1" /-->
-									</ParameterBlock>
-								</when>
-							</choose>
+              <!-- Inbetriebnahme: Lautsprecher suchen und Kanälen zuordnen -->
+              <op:include href="SonosModule.commissioning.parts.xml" xpath="//Dynamic/Channel/*" prefix="SON" />
+
+              <!-- Kanalauswahl: je Kanal eine einzeilige Tabelle (OpenKNX-Standard) -->
+              <ParameterBlock Id="%AID%_PB-nnn" Name="SONChannelSelect" Text="Kanalauswahl" Icon="format-list-bulleted-type" HelpContext="BASE-ChannelSelect">
+                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                  <Rows>
+                    <Row Id="%AID%_PB-nnn_R-1" />
+                  </Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-nnn_C-1" Width="20%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Width="30%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Width="50%" />
+                  </Columns>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,1" UIHint="Headline" Text="Kanal" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,2" UIHint="Headline" Text="Verwendung" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,3" UIHint="Headline" Text="Beschreibung" />
+                </ParameterBlock>
+                <op:include href="SonosModule.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Settings']/*" type="template" prefix="SON" IsInner="true" />
+              </ParameterBlock>
+
+              <!-- Kanal-Tabs (nur aktivierte Kanäle) -->
+              <op:include href="SonosModule.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Channel']/*" type="template" prefix="SON" IsInner="true" />
 
             </Channel>
           </Dynamic>

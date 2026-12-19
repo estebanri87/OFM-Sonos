@@ -8,14 +8,16 @@
           <Static>
             <Parameters>
               <!-- Sonos Name -->
-              <Parameter Id="%AID%_P-%TT%%CC%002" Name="CH%C%SonosName" ParameterType="%AID%_PT-SONSonosName" Text="Name" Value="" />
+              <Parameter Id="%AID%_P-%TT%%CC%002" Name="CH%C%SonosName" ParameterType="%AID%_PT-SONSonosName" Text="Beschreibung" Value="" />
+              <!-- TypeSelect: kein Memory, nur in der ETS; Kanal-Tab, ohne Deaktiviert -->
+              <Parameter Id="%AID%_P-%TT%%CC%900" Name="CH%C%SonosUsageSelect" ParameterType="%AID%_PT-SONSonosUsageSelect" Text="Verwendung" Value="4" />
           
               <Union SizeInBit="72">
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
                 <!-- Sonos Channel Usage -->
                 <Parameter Id="%AID%_UP-%TT%%CC%001" Offset="0" BitOffset="0" Name="CH%C%SonosChannelUsage" ParameterType="%AID%_PT-SONSonosChannelUsage" Text="Verwendung" Value="0" />
                 <!-- Channel Disabled -->
-                <Parameter Id="%AID%_UP-%TT%%CC%006" Offset="0" BitOffset="7" Name="CH%C%ChannelDisabled" ParameterType="%AID%_PT-CheckBox" Text="Kanal deaktivieren (zu Testzwecken)" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%006" Offset="0" BitOffset="7" Name="CH%C%ChannelDisabled" ParameterType="%AID%_PT-Suspended" Text="Suspendiert" Value="0" />
                 <!-- Sonos IP -->
                 <Parameter Id="%AID%_UP-%TT%%CC%003" Offset="1" BitOffset="0" Name="CH%C%SonosIPAddress" ParameterType="%AID%_PT-SONSonosIPAddress" Text="Sonos IP" Value="0.0.0.0" />
                 <!-- Relativ Volume Step -->
@@ -40,6 +42,8 @@
               <ParameterRef Id="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_UP-%TT%%CC%001" />
               <!-- Sonos Name -->
               <ParameterRef Id="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" RefId="%AID%_P-%TT%%CC%002" />
+              <!-- TypeSelect -->
+              <ParameterRef Id="%AID%_P-%TT%%CC%900_R-%TT%%CC%90001" RefId="%AID%_P-%TT%%CC%900" />
               <!-- Sonos IP -->
               <ParameterRef Id="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" RefId="%AID%_UP-%TT%%CC%003" />  
               <!-- Relativ Volume Step -->
@@ -55,6 +59,19 @@
               <!-- Standard Notification -->
               <ParameterRef Id="%AID%_UP-%TT%%CC%009_R-%TT%%CC%00901" RefId="%AID%_UP-%TT%%CC%009" />
             </ParameterRefs>
+            <ParameterCalculations>
+              <!-- Haupttyp (Tabelle) und TypeSelect (Kanal-Tab) synchron halten -->
+              <ParameterCalculation Id="%AID%_PC-%TT%%CC%001" Language="JavaScript" Name="SyncType%CC%"
+                                    RLTransformationFunc="BASE_SyncChannelType"
+                                    LRTransformationFunc="BASE_SyncChannelType">
+                <LParameters>
+                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%900_R-%TT%%CC%90001" AliasName="TypeValue" />
+                </LParameters>
+                <RParameters>
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" AliasName="TypeValue" />
+                </RParameters>
+              </ParameterCalculation>
+            </ParameterCalculations>
             <ComObjectTable>
               <!-- Volume Percentage -->
               <ComObject Id="%AID%_O-%TT%%CC%000" Number="%K0%" Name="CH%C%Volume"               Text="%C% Lautstärke"                           FunctionText="Lautsprecher %C%: Eingang, Prozent"                       ObjectSize="1 Byte" DatapointType="DPST-5-1" TransmitFlag="Disabled" ReadFlag="Disabled" WriteFlag="Enabled"  UpdateFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />         
@@ -161,39 +178,56 @@
             </ComObjectRefs>
           </Static>
           <Dynamic>
-            <ChannelIndependentBlock> 
-               <!-- Anzahl der Kanäle -->
-              <choose ParamRefId="%AID%_UP-%TT%00000_R-%TT%0000001">
-                <when test="&gt;=%C%">
-              
-                  <ParameterBlock Id="%AID%_PB-%C%1" Name="Sonos%C%Page" Text="Sonos %C%: {{0: ...}}" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" Icon="speaker" HelpContext="SON-Sonos-Lautsprecher" ShowInComObjectTree="true">
-                    <ParameterBlock Id="%AID%_PB-%TT%%CC%01" Name="SON%C%Wrapper" Inline="true"> 
-                      <ParameterSeparator Id="%AID%_PS-nnn" Text="Sonos Konfiguration" UIHint="Headline" />
-                        <!-- Parameter Sonos Channel Usage -->
-                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" HelpContext="%DOC%" /> 
+            <ChannelIndependentBlock>
+              <!-- Eine eigene Tabelle je Kanal auf der Seite "Kanalauswahl". -->
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Settings">
+                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                  <Rows>
+                    <Row Id="%AID%_PB-nnn_R-1" />
+                  </Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-nnn_C-1" Width="20%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Width="30%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Width="50%" />
+                  </Columns>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,1" Text="Sonos %C%" />
+                  <!-- nur hier wird ein Kanal aktiviert/deaktiviert -->
+                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101" Cell="1,2" HelpContext="%DOC%" />
+                  <!-- Beschreibung bleibt auch bei Deaktiviert sichtbar -->
+                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" Cell="1,3" HelpContext="BASE-ChannelName" />
+                </ParameterBlock>
+              </ParameterBlock>
+
+              <!-- Kanal-Tab, nur für aktivierte Kanäle (Verwendung > 0). -->
+              <ParameterBlock Id="%AID%_PB-nnn" Name="Channel">
+                <choose ParamRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101">
+                  <when test=">0">
+                    <ParameterBlock Id="%AID%_PB-%C%1" Name="Sonos%C%Page" Text="Sonos %C%: {{0: ...}}" TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" Icon="speaker" HelpContext="SON-Sonos-Lautsprecher" ShowInComObjectTree="true">
+                      <ParameterBlock Id="%AID%_PB-%TT%%CC%01" Name="SON%C%Wrapper" Inline="true">
+                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+                        <!-- Beschreibung -->
+                        <ParameterRefRef IndentLevel="1" RefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" HelpContext="BASE-ChannelName" />
+                        <!-- Verwendung (TypeSelect, ohne Deaktiviert) -->
+                        <ParameterRefRef IndentLevel="1" RefId="%AID%_P-%TT%%CC%900_R-%TT%%CC%90001" HelpContext="%DOC%" />
+                        <!-- Suspendiert -->
+                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" HelpContext="BASE-ChannelSuspended" />
+
+                        <!-- Parameter Sonos IP -->
+                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" HelpContext="%DOC%" />
+                        <!-- Channel Enable KO -->
+                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%007_R-%TT%%CC%00701" HelpContext="%DOC%"  />
+                        <!-- Disable Online Monitor -->
+                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801" HelpContext="%DOC%"  />
+                        <choose ParamRefId="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801">
+                          <when test="1" >  <!-- Online Monitor deactived -->
+                            <ParameterSeparator Id="%AID%_PS-nnn" Text="Wenn der Online Montitor deaktiviert wird, muss das Freigabe Gruppenobjekt benutzt werden um einen Lautsprecher als Offline zu markieren. Anderfalls kann ein Lautsprecher der Offline ist das System stark beeinträchtigen." UIHint="Information" />
+                          </when>
+                          <when test="0" >  <!-- Online Monitor active -->
+                            <ParameterSeparator Id="%AID%_PS-nnn" Text="Über Ping-Telegramme (ICMP) wird der Online-Status alle 15 Sekunden geprüft." UIHint="Information" />
+                          </when>
+                        </choose>
 
                         <choose ParamRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101">  <!--Sonos Channel Usage  -->
-                          <when test="!=0" >  <!-- active -->
-                            <!-- Parameter Sonos Name -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" HelpContext="%DOC%" />  
-                            <!-- Channel Disabled -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%006_R-%TT%%CC%00601" HelpContext="%DOC%"  />
-                                        
-                            <!-- Parameter Sonos IP -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%003_R-%TT%%CC%00301" HelpContext="%DOC%" /> 
-                            <!-- Channel Enable KO -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%007_R-%TT%%CC%00701" HelpContext="%DOC%"  />
-                            <!-- Disable Online Monitor -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801" HelpContext="%DOC%"  />
-                            <choose ParamRefId="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801">
-                              <when test="1" >  <!-- Online Monitor deactived -->
-                                   <ParameterSeparator Id="%AID%_PS-nnn" Text="Wenn der Online Montitor deaktiviert wird, muss das Freigabe Gruppenobjekt benutzt werden um einen Lautsprecher als Offline zu markieren. Anderfalls kann ein Lautsprecher der Offline ist das System stark beeinträchtigen." UIHint="Information" />
-                              </when>
-                             <when test="0" >  <!-- Online Monitor active -->
-                                <ParameterSeparator Id="%AID%_PS-nnn" Text="Über Ping-Telegramme (ICMP) wird der Online-Status alle 15 Sekunden geprüft." UIHint="Information" />
-                             </when>
-                            </choose>
-                          </when>
                           <when test="2 3 4" >  <!-- active with control -->   
                             
                             <!-- Standard Notification -->
@@ -269,27 +303,25 @@
                             <!-- Start Notification Number -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%019_R-%TT%%CC%01901" />                       
                           </when>
-                          <when test="!=0" >  <!-- active -->
-                             <!-- Channel Enable KO -->
-                            <choose ParamRefId="%AID%_UP-%TT%%CC%007_R-%TT%%CC%00701">  <!--Channel Enable KO  -->
-                              <when test="1" >  
-                                <!-- Channel enabled -->
-                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%020_R-%TT%%CC%02001" />
-                              </when>
-                            </choose> 
-                            <!-- Disable Online Monitor -->
-                            <choose ParamRefId="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801">
-                              <when test="0" >  <!-- Online Monitor active -->
-                                <!-- Online Status -->
-                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%021_R-%TT%%CC%02101" />
-                              </when>
-                            </choose>
-                          </when>  
                         </choose> <!--Sonos Channel Usage  -->
+
+                        <!-- Channel Enable KO -->
+                        <choose ParamRefId="%AID%_UP-%TT%%CC%007_R-%TT%%CC%00701">
+                          <when test="1" >
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%020_R-%TT%%CC%02001" />
+                          </when>
+                        </choose>
+                        <!-- Online Status -->
+                        <choose ParamRefId="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801">
+                          <when test="0" >  <!-- Online Monitor active -->
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%021_R-%TT%%CC%02101" />
+                          </when>
+                        </choose>
+                      </ParameterBlock>
                     </ParameterBlock>
-                  </ParameterBlock>
-                </when>
-              </choose>
+                  </when>
+                </choose>
+              </ParameterBlock>
             </ChannelIndependentBlock>
           </Dynamic>
         </ApplicationProgram>
