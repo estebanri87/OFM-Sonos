@@ -15,6 +15,9 @@
               <Union SizeInBit="8">
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%012" Name="NotificationSuspended%C%" ParameterType="%AID%_PT-Suspended" Offset="0" BitOffset="0" Text="Suspendiert" Value="0" />
+                <!-- Quelle: URL (wie bisher, Standard für bestehende Projekte), Datei auf dem Gerät oder eingebauter Gong -->
+                <Parameter Id="%AID%_UP-%TT%%CC%013" Name="NotificationSource%C%" ParameterType="%AID%_PT-SONNOTSource" Offset="0" BitOffset="1" Text="Quelle" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%014" Name="NotificationGong%C%" ParameterType="%AID%_PT-SONNOTGong" Offset="0" BitOffset="3" Text="Gong" Value="0" />
               </Union>
 
               <!-- // M-00FA_A-AE30-05-0000_UP-2010010 -->
@@ -25,6 +28,8 @@
                 <!-- Notification URL *** ID of SON Modul used to be downward compatible ** -->
                 <Parameter Id="%AID%_UP-2010%CC%0" Name="NotificationUrl%C%" ParameterType="%AID%_PT-SONNOTNotificationUri" Offset="0" BitOffset="0" Text="URL" Value="" />
                 <!-- ^^^ 150 chars = 150 bytes ^^^-->
+                <!-- Dateiname bei Quelle "Datei auf dem Gerät": dieselben Bytes wie die URL, je nach Quelle ist nur eines sichtbar -->
+                <Parameter Id="%AID%_UP-%TT%%CC%015" Name="NotificationFile%C%" ParameterType="%AID%_PT-SONNOTFileName" Offset="0" BitOffset="0" Text="Dateiname" Value="" />
                 <!-- Notification volume *** ID of SON Modul used to be downward compatible **  -->
                 <Parameter Id="%AID%_UP-2010%CC%1" Name="NotificationVolume%C%" ParameterType="%AID%_PT-SONNOTNotificationVolume" Offset="150" BitOffset="1" Text="Lautstärke" Value="25" SuffixText="%" />                
                 <!-- Kanalaktivität: oberstes Bit des Lautstärke-Bytes -->
@@ -36,6 +41,9 @@
               <ParameterRef Id="%AID%_P-%TT%%CC%011_R-%TT%%CC%01101" RefId="%AID%_P-%TT%%CC%011" />
               <ParameterRef Id="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" RefId="%AID%_P-%TT%%CC%998" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" RefId="%AID%_UP-%TT%%CC%012" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" RefId="%AID%_UP-%TT%%CC%013" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" RefId="%AID%_UP-%TT%%CC%014" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%015_R-%TT%%CC%01501" RefId="%AID%_UP-%TT%%CC%015" />
               <!-- Notification URL *** ID of SON Modul used to be downward compatible ** -->
               <ParameterRef Id="%AID%_UP-2010%CC%0_R-2010%CC%001" RefId="%AID%_UP-2010%CC%0" Value="https://cdn.freesound.org/previews/555/555016_12434214-lq.mp3" />
               <!-- Notification volume *** ID of SON Modul used to be downward compatible ** -->
@@ -91,8 +99,20 @@
                         <ParameterRefRef IndentLevel="1" RefId="%AID%_P-%TT%%CC%011_R-%TT%%CC%01101" HelpContext="BASE-ChannelName" />
                         <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" HelpContext="BASE-ChannelSuspended" />
 
-                        <!-- Notification URL *** ID of SON Modul used to be downward compatible **  -->
-                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-2010%CC%0_R-2010%CC%001"  />
+                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" HelpContext="SON-BenachrichtigungQuelle" />
+                        <choose ParamRefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301">
+                          <when test="0">
+                            <!-- Notification URL *** ID of SON Modul used to be downward compatible **  -->
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-2010%CC%0_R-2010%CC%001"  />
+                          </when>
+                          <when test="1">
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%015_R-%TT%%CC%01501" HelpContext="SON-BenachrichtigungQuelle" />
+                            <ParameterSeparator Id="%AID%_PS-nnn" Text="MP3-Datei über die Webseite des Geräts (Menü Dateimanager) hochladen und hier nur den Dateinamen eintragen, z. B. waschmaschine.mp3." UIHint="Information" />
+                          </when>
+                          <when test="2">
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" HelpContext="SON-BenachrichtigungQuelle" />
+                          </when>
+                        </choose>
 
                         <!-- Notification volume *** ID of SON Modul used to be downward compatible ** -->
                         <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-2010%CC%1_R-2010%CC%101"  />

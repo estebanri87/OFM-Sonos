@@ -1568,7 +1568,45 @@ void SonosChannel::playNotification(byte notificationNumber)
     auto _channelIndex = notificationNumber - 1;
     if (!ParamSONNOT_NotificationActive || ParamSONNOT_NotificationSuspended)
         return;
-    _sonosSpeaker->playNotification(ParamSONNOT_NotificationUrlStr.c_str(), ParamSONNOT_NotificationVolume);
+    std::string url;
+    uint8_t source = ParamSONNOT_NotificationSource;
+    if (source == 0)
+        url = ParamSONNOT_NotificationUrlStr;
+    else
+    {
+#ifdef OPENKNX_WEBSERVER
+        // Datei bzw. Gong liefert der Webserver dieses Geräts; die Adresse mit der aktuellen IP
+        // zusammensetzen, damit die Benachrichtigung auch nach einem IP-Wechsel funktioniert.
+        url = std::string("http://") + openknxNetwork.localIP().toString().c_str();
+        if (source == 2)
+            url += "/son/gong?n=" + std::to_string(ParamSONNOT_NotificationGong + 1);
+        else
+        {
+            // ETS-Text (ISO-8859-15) -> UTF-8 -> URL-kodiert
+            std::string file = ParamSONNOT_NotificationFileStr;
+            std::string utf8;
+            OpenKNX::Charset::encodeUtf8(utf8, file.c_str(), file.size());
+            url += "/son/media?f=";
+            static const char hex[] = "0123456789ABCDEF";
+            for (unsigned char c : utf8)
+            {
+                if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~' || c == '/')
+                    url += (char)c;
+                else
+                {
+                    url += '%';
+                    url += hex[c >> 4];
+                    url += hex[c & 0x0F];
+                }
+            }
+        }
+#else
+        logErrorP("Benachrichtigung %d: Quelle Datei/Gong braucht den Webserver", notificationNumber);
+        return;
+#endif
+    }
+    logDebugP("Benachrichtigung %d: %s", notificationNumber, url.c_str());
+    _sonosSpeaker->playNotification(url.c_str(), ParamSONNOT_NotificationVolume);
 }
 #endif
 

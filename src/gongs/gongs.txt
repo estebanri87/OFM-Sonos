@@ -1,0 +1,5 @@
+# Eingebaute Gongs: eine Zeile je Gong, Reihenfolge wie in der ETS-Auswahl.
+# Format: Dateiname | Name in der ETS und auf der Webseite
+zweiklang.mp3 | Zweiklang
+tuerklingel-elektronisch.mp3 | Türklingel elektronisch
+tuerklingel-klassisch.mp3 | Türklingel klassisch

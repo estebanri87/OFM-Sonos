@@ -16,6 +16,26 @@
               <ParameterType Id="%AID%_PT-SONNOTNotificationVolume" Name="SONNOTNotificationVolume">
                 <TypeNumber SizeInBit="7" Type="unsignedInt" minInclusive="1" maxInclusive="100" />
               </ParameterType>
+              <ParameterType Id="%AID%_PT-SONNOTSource" Name="SONNOTSource">
+                <TypeRestriction Base="Value" SizeInBit="2">
+                  <Enumeration Text="URL" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Datei auf dem Gerät" Value="1" Id="%ENID%" />
+                  <Enumeration Text="Gong (eingebaut)" Value="2" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+              <!-- Liste der eingebauten Gongs: wird von tools/gen_gongs.py zwischen den Markierungen erzeugt -->
+              <ParameterType Id="%AID%_PT-SONNOTGong" Name="SONNOTGong">
+                <TypeRestriction Base="Value" SizeInBit="4">
+                  <!-- GONGS BEGIN -->
+                  <Enumeration Text="Zweiklang" Value="0" Id="%ENID%" />
+                  <Enumeration Text="Türklingel elektronisch" Value="1" Id="%ENID%" />
+                  <Enumeration Text="Türklingel klassisch" Value="2" Id="%ENID%" />
+                  <!-- GONGS END -->
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="%AID%_PT-SONNOTFileName" Name="SONNOTFileName">
+                <TypeText SizeInBit="512" /> <!-- 64 Zeichen -->
+              </ParameterType>
               <ParameterType Id="%AID%_PT-SONNOTChannelActive" Name="SONNOTChannelActive">
                 <TypeRestriction Base="Value" SizeInBit="1">
                   <Enumeration Text="Deaktiviert" Value="0" Id="%ENID%" />

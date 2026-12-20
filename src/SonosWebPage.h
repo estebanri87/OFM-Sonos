@@ -31,6 +31,9 @@ class SonosWebPage
     void handleStatus(OpenKNX::Network::WebRequest &req, OpenKNX::Network::WebResponse &res);
     void handleScan(OpenKNX::Network::WebRequest &req, OpenKNX::Network::WebResponse &res);
     void handleCommand(OpenKNX::Network::WebRequest &req, OpenKNX::Network::WebResponse &res);
+    // Ton für eine Benachrichtigung: Datei aus dem Dateisystem bzw. eingebauter Gong
+    void handleMedia(OpenKNX::Network::WebRequest &req, OpenKNX::Network::WebResponse &res);
+    void handleGong(OpenKNX::Network::WebRequest &req, OpenKNX::Network::WebResponse &res);
     std::string rowJson(uint8_t channelIndex);
 
     SonosModule &_module;

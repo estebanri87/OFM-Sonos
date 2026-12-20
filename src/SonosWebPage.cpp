@@ -8,6 +8,8 @@
 #include "SonosChannel.h"
 #include "SonosDiscovery.h"
 #include "SonosModule.h"
+#include "SonosGongs.h"
+#include <LittleFS.h>
 
 using namespace OpenKNX::Network;
 
@@ -117,6 +119,8 @@ void SonosWebPage::setup()
     openknxNetwork.webserver.addRoute(WEB_GET, "/son", [this](WebRequest &req, WebResponse &res) { handleStatus(req, res); });
     openknxNetwork.webserver.addRoute(WEB_GET, "/son/scan", [this](WebRequest &req, WebResponse &res) { handleScan(req, res); });
     openknxNetwork.webserver.addRoute(WEB_GET, "/son/cmd", [this](WebRequest &req, WebResponse &res) { handleCommand(req, res); });
+    openknxNetwork.webserver.addRoute(WEB_GET, "/son/media", [this](WebRequest &req, WebResponse &res) { handleMedia(req, res); });
+    openknxNetwork.webserver.addRoute(WEB_GET, "/son/gong", [this](WebRequest &req, WebResponse &res) { handleGong(req, res); });
     // Neu verbundene Seite: alle Zeilen einmal senden. Hier nur merken, gesendet wird im loop().
     openknxNetwork.webserver.ui.receiveMessage([this](const char *key, const char *data, size_t len) {
         (void)data;
@@ -257,6 +261,18 @@ void SonosWebPage::handleStatus(WebRequest &req, WebResponse &res)
         }
     }
 
+    if (SonosGongCount > 0)
+    {
+        html += "<h2>Eingebaute Gongs</h2><table><thead><tr><th>Nr.</th><th>Name</th><th>Anhören</th></tr></thead><tbody>";
+        for (uint8_t g = 0; g < SonosGongCount; g++)
+        {
+            const std::string n = std::to_string(g + 1);
+            html += "<tr><td>" + n + "</td><td>" + htmlEscape(SonosGongs[g].name) + "</td><td><audio controls preload='none' src='/son/gong?n=" + n + "'></audio></td></tr>";
+        }
+        html += "</tbody></table>";
+    }
+    html += "<p class='gray'>Eigene Ansagen als MP3 über den Dateimanager hochladen und in der ETS bei der Benachrichtigung die Quelle „Datei auf dem Gerät“ wählen.</p>";
+
     // base.js wird mit defer geladen: OpenKNX gibt es erst ab DOMContentLoaded.
     html += "<script>document.addEventListener('DOMContentLoaded',function(){OpenKNX.on('son',function(d){"
             "var j=JSON.parse(d);if(j.reload){location.reload();return;}"
@@ -293,6 +309,86 @@ void SonosWebPage::handleCommand(WebRequest &req, WebResponse &res)
     }
     channel->requestWebCommand((SonosChannel::WebCommand)command);
     sendBack(res, "Der Befehl wurde an den Lautsprecher gegeben.");
+}
+
+namespace
+{
+    const char *mimeOf(const std::string &name)
+    {
+        size_t dot = name.rfind('.');
+        std::string ext = dot == std::string::npos ? "" : name.substr(dot + 1);
+        for (char &c : ext) c = (char)tolower((unsigned char)c);
+        if (ext == "wav") return "audio/wav";
+        if (ext == "flac") return "audio/flac";
+        if (ext == "aac" || ext == "m4a") return "audio/aac";
+        return "audio/mpeg";
+    }
+} // namespace
+
+// /son/media?f=<datei>: Datei aus dem Dateisystem des Geräts, mit Länge (Content-Length),
+// damit der Lautsprecher sie wie eine normale Audiodatei abholt.
+void SonosWebPage::handleMedia(WebRequest &req, WebResponse &res)
+{
+    static const size_t MaxMediaSize = 1024 * 1024;
+    std::string name = req.getQueryParam("f");
+    while (!name.empty() && name[0] == '/') name.erase(0, 1);
+    if (name.empty() || name.find("..") != std::string::npos)
+    {
+        res.setStatus(400);
+        res.send("Ungültiger Dateiname");
+        return;
+    }
+    std::string path = "/" + name;
+    File file = LittleFS.open(path.c_str(), "r");
+    if (!file || file.isDirectory())
+    {
+        res.setStatus(404);
+        res.send("Datei nicht gefunden");
+        return;
+    }
+    size_t size = file.size();
+    if (size == 0 || size > MaxMediaSize)
+    {
+        file.close();
+        res.setStatus(413);
+        res.send("Datei leer oder zu groß");
+        return;
+    }
+    uint8_t *buffer = (uint8_t *)malloc(size); // landet wegen der Schwelle für externen Speicher im PSRAM
+    if (buffer == nullptr)
+    {
+        file.close();
+        res.setStatus(503);
+        res.send("Kein Speicher");
+        return;
+    }
+    size_t read = file.read(buffer, size);
+    file.close();
+    if (read != size)
+    {
+        free(buffer);
+        res.setStatus(500);
+        res.send("Lesefehler");
+        return;
+    }
+    res.setContentType(mimeOf(name));
+    res.send(buffer, (int)size);
+    free(buffer);
+}
+
+// /son/gong?n=<1..>: eingebauter Gong aus der Firmware
+void SonosWebPage::handleGong(WebRequest &req, WebResponse &res)
+{
+    int n = atoi(req.getQueryParam("n").c_str());
+    if (n < 1 || n > SonosGongCount)
+    {
+        res.setStatus(404);
+        res.send("Gong nicht vorhanden");
+        return;
+    }
+    const SonosGong &gong = SonosGongs[n - 1];
+    res.setContentType(gong.mime);
+    res.sendStatic(gong.data, (int)gong.length);
 }
 
 #endif
