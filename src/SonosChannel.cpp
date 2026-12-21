@@ -1606,7 +1606,8 @@ void SonosChannel::playNotification(byte notificationNumber)
 #endif
     }
     logDebugP("Benachrichtigung %d: %s", notificationNumber, url.c_str());
-    _sonosSpeaker->playNotification(url.c_str(), ParamSONNOT_NotificationVolume);
+    _notificationUrl = url;
+    _sonosSpeaker->playNotification(_notificationUrl.c_str(), ParamSONNOT_NotificationVolume);
 }
 #endif
 

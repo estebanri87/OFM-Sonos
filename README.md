@@ -4,6 +4,8 @@ This module provides function to control of Sonsos speaker via the unoffical loc
 
 ## Release Notes
 
+- 0.9.1 Fix: Gongs und Dateien vom Gerät wurden nicht abgespielt (Adresse der Datei ging verloren)
+- 0.9.1 Fix: Benachrichtigungen scheiterten an zu wenig internem RAM für TLS; TLS nutzt jetzt den PSRAM
 - 0.9 Feature: Titelwechsel über ein kombiniertes oder zwei getrennte KOs wählbar
 - 0.9 Feature: Selten gebrauchte Lautsprecher-Objekte einzeln ausblendbar (Standard: sichtbar)
 - 0.8 Feature: Quelle je Benachrichtigung: URL, Datei auf dem Gerät (Upload über den Dateimanager, ohne Internet) oder eingebauter Gong

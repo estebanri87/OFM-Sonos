@@ -43,6 +43,9 @@ class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHand
         SonosChannelStatus _status;
         volatile uint32_t _statusSeq = 1;
         volatile uint8_t _webCommand = 0;
+        // Die Bibliothek merkt sich nur den Zeiger auf die URL und sendet sie später;
+        // deshalb muss die URL hier bis zur nächsten Benachrichtigung erhalten bleiben.
+        std::string _notificationUrl;
         // Titeldaten und Wiedergabemodus für KNX (UTF-8). Geschrieben in den Rückmeldungen
         // (Server-Task), gesendet im loop(); geschützt durch _statusMux.
         struct KnxMeta

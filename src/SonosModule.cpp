@@ -3,6 +3,20 @@
 #include "NetworkModule.h"
 #include "WiFi.h"
 #include "ConsoleWriterStream.h"
+#if defined(ARDUINO_ARCH_ESP32) && defined(BOARD_HAS_PSRAM)
+#include <esp_heap_caps.h>
+#include <mbedtls/platform.h>
+
+// Benachrichtigungen laufen über TLS (Port 1443). mbedTLS legt seine Puffer im Framework nur im
+// internen RAM an; dort ist nach dem Start kein ausreichend großer Block mehr frei
+// ("SSL - Memory allocation failed"). Deshalb TLS-Speicher bevorzugt aus dem PSRAM nehmen,
+// wie es ESP-IDF mit CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC vorsieht.
+static void *sonosTlsCalloc(size_t n, size_t size)
+{
+    void *p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    return p != nullptr ? p : heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+}
+#endif
 
 const std::string SonosModule::name()
 {
@@ -32,6 +46,10 @@ OpenKNX::Channel *SonosModule::createChannel(uint8_t _channelIndex /* this param
 
 void SonosModule::setup()
 {
+#if defined(ARDUINO_ARCH_ESP32) && defined(BOARD_HAS_PSRAM)
+    if (psramFound())
+        mbedtls_platform_set_calloc_free(sonosTlsCalloc, heap_caps_free);
+#endif
     _sonosApi.setErrorSerial(new ConsoleWriterStream("SonosAPI", true));
     _debugWriter = new ConsoleWriterStream("SonosAPI", false);
 #ifdef OPENKNX_SONOS_DEBUG
