@@ -44,8 +44,15 @@
               </ParameterType>   
               <ParameterType Id="%AID%_PT-SONRelativVolumeStep" Name="SONRelativVolumeStep">
                 <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="10" />
-              </ParameterType>   
-              
+              </ParameterType>
+              <!-- Titelwechsel, wie OGM-Common CombinedTimeDate -->
+              <ParameterType Id="%AID%_PT-SONTrackSkip" Name="SONTrackSkip">
+                <TypeRestriction Base="Value" SizeInBit="1">
+                  <Enumeration Text="ein kombiniertes KO" Value="1" Id="%ENID%" />
+                  <Enumeration Text="zwei getrennte KOs" Value="0" Id="%ENID%" />
+                </TypeRestriction>
+              </ParameterType>
+
 
               <op:include href="SonosModule.commissioning.parts.xml" xpath="//ParameterTypes/*" prefix="SON" />
             </ParameterTypes>

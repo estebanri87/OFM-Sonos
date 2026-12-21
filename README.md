@@ -4,6 +4,8 @@ This module provides function to control of Sonsos speaker via the unoffical loc
 
 ## Release Notes
 
+- 0.9 Feature: Titelwechsel über ein kombiniertes oder zwei getrennte KOs wählbar
+- 0.9 Feature: Selten gebrauchte Lautsprecher-Objekte einzeln ausblendbar (Standard: sichtbar)
 - 0.8 Feature: Quelle je Benachrichtigung: URL, Datei auf dem Gerät (Upload über den Dateimanager, ohne Internet) oder eingebauter Gong
 - 0.8 Feature: Webseite liefert Dateien und Gongs unter /son/media und /son/gong aus und zeigt die eingebauten Gongs zum Anhören
 - 0.7 Feature: Gruppenobjekte Nächster Titel, Vorheriger Titel, Zufallswiedergabe, Wiederholen (je mit Status) sowie Titel, Künstler und Album (DPT 16.001)

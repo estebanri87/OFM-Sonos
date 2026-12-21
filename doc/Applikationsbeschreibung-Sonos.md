@@ -115,6 +115,21 @@ Die relative Lautstärkeänderung der Gruppe in Prozent bei Verwendung des Einga
 
 Die Benachrichtung die abgespielt werden soll wenn das Gruppenobjekt "Standard Benachrichtigung starten" ein Trigger Signal (1) empfängt.
 
+### Titelwechsel über
+
+* **zwei getrennte KOs** (Standard): je ein Objekt *Nächster Titel* und *Vorheriger Titel*, jeweils mit 1 auslösen.
+* **ein kombiniertes KO**: ein Objekt *Vorheriger/Nächster Titel*, 0 = vorheriger, 1 = nächster (DPT 1.008).
+
+### Objekte anzeigen
+
+Selten gebrauchte Objekte lassen sich je Lautsprecher ausblenden. Standard ist *Ja*, alle sind sichtbar.
+
+* Einzelsteuerung: Stoppen, Lautstärke Verringern/Erhöhen, Zufallswiedergabe und Wiederholen mit Status
+* Gruppensteuerung: Gruppenlautstärke Verringern/Erhöhen, Gruppe Mute mit Status
+* Allgemein: Kanal Nr beitreten, Tonquellen Nr aktivieren mit Status, Titel/Künstler/Album
+
+Die relative Lautstärkeänderung wird nur angezeigt, wenn das zugehörige Objekt sichtbar ist. Die Objektnummern bleiben gleich.
+
 ## Titelsprung, Zufallswiedergabe, Wiederholen und Titeldaten
 
 Bei Einzelsteuerung (und Einzel- und Gruppensteuerung) gibt es zusätzlich:

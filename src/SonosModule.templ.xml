@@ -14,7 +14,7 @@
               <!-- Beschreibung für die Baumansicht, bei Suspendiert mit Markierung; nur in der ETS -->
               <Parameter Id="%AID%_P-%TT%%CC%998" Name="CH%C%NameDisplay" ParameterType="%AID%_PT-Text45Byte" Text="Beschreibung (Anzeige)" Value="" Access="Read" op:configTransfer="never" />
           
-              <Union SizeInBit="72">
+              <Union SizeInBit="80">
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
                 <!-- Sonos Channel Usage -->
                 <Parameter Id="%AID%_UP-%TT%%CC%001" Offset="0" BitOffset="0" Name="CH%C%SonosChannelUsage" ParameterType="%AID%_PT-SONSonosChannelUsage" Text="Verwendung" Value="0" />
@@ -30,11 +30,22 @@
                 <Parameter Id="%AID%_UP-%TT%%CC%007" Offset="7" BitOffset="0" Name="CH%C%ChannelEnableKo" ParameterType="%AID%_PT-CheckBox" Text="Freigabe Gruppenobjekt" Value="0" /> 
                 <!-- Disable Online Monitor -->
                 <Parameter Id="%AID%_UP-%TT%%CC%008" Offset="7" BitOffset="1" Name="CH%C%DisableOnlineMonitor" ParameterType="%AID%_PT-CheckBox" Text="Überwachung des Online Status abschalten" Value="0" />
-                <!-- 6 Bits free-->
-                <Parameter Id="%AID%_UP-%TT%%CC%009" Offset="8" BitOffset="0" Name="CH%C%StandardNotification" ParameterType="%AID%_PT-SONNOTNumChannels" Text="Standard Benachrichtung Nr" Value="1" /> 
-              
+                <!-- Titelwechsel: 0 = zwei getrennte KOs, 1 = ein kombiniertes KO -->
+                <Parameter Id="%AID%_UP-%TT%%CC%901" Offset="7" BitOffset="2" Name="CH%C%TrackSkipCombined" ParameterType="%AID%_PT-SONTrackSkip" Text="Titelwechsel über" Value="0" />
+                <!-- Optionale KOs anzeigen (invertiert gespeichert: 0 = Ja, damit Bestandsprojekte alles sichtbar behalten) -->
+                <Parameter Id="%AID%_UP-%TT%%CC%902" Offset="7" BitOffset="3" Name="CH%C%HideStop" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekt „Stoppen“ anzeigen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%903" Offset="7" BitOffset="4" Name="CH%C%HideVolumeRelative" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekt „Lautstärke Verringern/Erhöhen“ anzeigen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%904" Offset="7" BitOffset="5" Name="CH%C%HideGroupVolumeRelative" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekt „Gruppenlautstärke Verringern/Erhöhen“ anzeigen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%905" Offset="7" BitOffset="6" Name="CH%C%HideGroupMute" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Gruppe Mute“ anzeigen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%906" Offset="7" BitOffset="7" Name="CH%C%HideJoinChannel" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekt „Kanal Nr beitreten“ anzeigen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%009" Offset="8" BitOffset="0" Name="CH%C%StandardNotification" ParameterType="%AID%_PT-SONNOTNumChannels" Text="Standard Benachrichtung Nr" Value="1" />
+                <Parameter Id="%AID%_UP-%TT%%CC%907" Offset="9" BitOffset="0" Name="CH%C%HideSource" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Tonquelle“ anzeigen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%908" Offset="9" BitOffset="1" Name="CH%C%HideTrackInfo" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Titel, Künstler, Album“ anzeigen" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%909" Offset="9" BitOffset="2" Name="CH%C%HideShuffleRepeat" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Zufallswiedergabe, Wiederholen“ anzeigen" Value="0" />
+                <!-- 5 Bits free -->
+
                 <!-- %AID%_UP-%TT%%CC%0100 - %AID%_UP-%TT%%CC%800 -> Reserved for up to 89 Channels of SonosModule.Notifications.templ.xml to be downward compatible -->
-                <!-- Next Id = AID%_UP-%TT%%CC%900 -->
+                <!-- %AID%_UP-%TT%%CC%901 - 909 used above; Next Id = AID%_UP-%TT%%CC%910 -->
               </Union>
           
             </Parameters>
@@ -61,6 +72,16 @@
               <ParameterRef Id="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801" RefId="%AID%_UP-%TT%%CC%008" />
               <!-- Standard Notification -->
               <ParameterRef Id="%AID%_UP-%TT%%CC%009_R-%TT%%CC%00901" RefId="%AID%_UP-%TT%%CC%009" />
+              <!-- Titelwechsel und optionale KOs -->
+              <ParameterRef Id="%AID%_UP-%TT%%CC%901_R-%TT%%CC%90101" RefId="%AID%_UP-%TT%%CC%901" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%902_R-%TT%%CC%90201" RefId="%AID%_UP-%TT%%CC%902" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%903_R-%TT%%CC%90301" RefId="%AID%_UP-%TT%%CC%903" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%904_R-%TT%%CC%90401" RefId="%AID%_UP-%TT%%CC%904" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%905_R-%TT%%CC%90501" RefId="%AID%_UP-%TT%%CC%905" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%906_R-%TT%%CC%90601" RefId="%AID%_UP-%TT%%CC%906" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%907_R-%TT%%CC%90701" RefId="%AID%_UP-%TT%%CC%907" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%908_R-%TT%%CC%90801" RefId="%AID%_UP-%TT%%CC%908" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%909_R-%TT%%CC%90901" RefId="%AID%_UP-%TT%%CC%909" />
             </ParameterRefs>
             <ParameterCalculations>
               <!-- Haupttyp (Tabelle) und TypeSelect (Kanal-Tab) synchron halten -->
@@ -266,7 +287,11 @@
                             
                             <!-- Standard Notification -->
                             <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%009_R-%TT%%CC%00901" HelpContext="%DOC%" />
-                         
+                            <!-- Optionale KOs -->
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%906_R-%TT%%CC%90601" HelpContext="SON-ObjekteAnzeigen" />
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%907_R-%TT%%CC%90701" HelpContext="SON-ObjekteAnzeigen" />
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%908_R-%TT%%CC%90801" HelpContext="SON-ObjekteAnzeigen" />
+
                           </when>
                               
                           <when test="2 4" >  <!-- Einzelsteuerung -->
@@ -275,35 +300,63 @@
                             <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
                             <ParameterSeparator Id="%AID%_PS-nnn" Text="Einzelsteuerung" UIHint="Headline" />
 
-                            <!-- Relativ Volume Step -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%004_R-%TT%%CC%00401" HelpContext="%DOC%" /> 
+                            <!-- Titelwechsel: ein kombiniertes oder zwei getrennte KOs -->
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%901_R-%TT%%CC%90101" HelpContext="SON-ObjekteAnzeigen" />
+                            <!-- Optionale KOs -->
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%903_R-%TT%%CC%90301" HelpContext="SON-ObjekteAnzeigen" />
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%903_R-%TT%%CC%90301">
+                              <when test="0">
+                                <!-- Relativ Volume Step -->
+                                <ParameterRefRef IndentLevel="2" RefId="%AID%_UP-%TT%%CC%004_R-%TT%%CC%00401" HelpContext="%DOC%" />
+                              </when>
+                            </choose>
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%902_R-%TT%%CC%90201" HelpContext="SON-ObjekteAnzeigen" />
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%909_R-%TT%%CC%90901" HelpContext="SON-ObjekteAnzeigen" />
 
                             <!-- KO Volume Percentage -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%000_R-%TT%%CC%00001" />
                             <!-- KO Volume Percentage State -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" />
-                            <!-- Volume Relative -->       
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" />
-                            <!-- Mute -->       
+                            <!-- Volume Relative -->
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%903_R-%TT%%CC%90301">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%002_R-%TT%%CC%00201" />
+                              </when>
+                            </choose>
+                            <!-- Mute -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%003_R-%TT%%CC%00301" />
-                            <!-- Mute State Relative -->       
+                            <!-- Mute State Relative -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%004_R-%TT%%CC%00401" />
-                            <!-- Play -->       
+                            <!-- Play -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%005_R-%TT%%CC%00501" />
-                            <!-- Play State -->       
+                            <!-- Play State -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%006_R-%TT%%CC%00601" />
-                            <!-- Previous/Next -->       
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" />
-                            <!-- Stop -->       
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%008_R-%TT%%CC%00801" />
-                            <!-- Titelsprung, Zufallswiedergabe, Wiederholen -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%022_R-%TT%%CC%02201" />
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%023_R-%TT%%CC%02301" />
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%024_R-%TT%%CC%02401" />
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%025_R-%TT%%CC%02501" />
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%026_R-%TT%%CC%02601" />
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%027_R-%TT%%CC%02701" />
-                          
+                            <!-- Previous/Next oder getrennt Nächster/Vorheriger Titel -->
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%901_R-%TT%%CC%90101">
+                              <when test="1">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" />
+                              </when>
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%022_R-%TT%%CC%02201" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%023_R-%TT%%CC%02301" />
+                              </when>
+                            </choose>
+                            <!-- Stop -->
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%902_R-%TT%%CC%90201">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%008_R-%TT%%CC%00801" />
+                              </when>
+                            </choose>
+                            <!-- Zufallswiedergabe, Wiederholen -->
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%909_R-%TT%%CC%90901">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%024_R-%TT%%CC%02401" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%025_R-%TT%%CC%02501" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%026_R-%TT%%CC%02601" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%027_R-%TT%%CC%02701" />
+                              </when>
+                            </choose>
+
                           </when> <!-- Einzelsteuerung -->
                           <when test="3 4" >  <!-- Gruppensteuerung -->
 
@@ -311,20 +364,34 @@
                             <!-- Group Control -->
                             <ParameterSeparator Id="%AID%_PS-nnn" Text="Gruppensteuerung" UIHint="Headline" />
 
-                            <!-- Group Relativ Volume Step -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%005_R-%TT%%CC%00501" HelpContext="%DOC%" /> 
-              
-                            <!-- Group Volume Percentage -->       
+                            <!-- Optionale KOs -->
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%904_R-%TT%%CC%90401" HelpContext="SON-ObjekteAnzeigen" />
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%904_R-%TT%%CC%90401">
+                              <when test="0">
+                                <!-- Group Relativ Volume Step -->
+                                <ParameterRefRef IndentLevel="2" RefId="%AID%_UP-%TT%%CC%005_R-%TT%%CC%00501" HelpContext="%DOC%" />
+                              </when>
+                            </choose>
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%905_R-%TT%%CC%90501" HelpContext="SON-ObjekteAnzeigen" />
+
+                            <!-- Group Volume Percentage -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%009_R-%TT%%CC%00901" />
-                            <!-- Group Volume Percentage State -->       
+                            <!-- Group Volume Percentage State -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%010_R-%TT%%CC%01001" />
                             <!-- Group Volume Relative -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%011_R-%TT%%CC%01101" />
-                            <!-- Group Mute -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%012_R-%TT%%CC%01201" />
-                            <!-- Group Mute State-->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%013_R-%TT%%CC%01301" />
-      
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%904_R-%TT%%CC%90401">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%011_R-%TT%%CC%01101" />
+                              </when>
+                            </choose>
+                            <!-- Group Mute + State -->
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%905_R-%TT%%CC%90501">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%012_R-%TT%%CC%01201" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%013_R-%TT%%CC%01301" />
+                              </when>
+                            </choose>
+
                           </when> <!-- Gruppensteuerung -->
 
                           <when test="2 3 4" >  <!-- active with control -->   
@@ -332,21 +399,32 @@
                             <!-- Join next active group -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%014_R-%TT%%CC%01401" />
                             <!-- Join channel number -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%015_R-%TT%%CC%01501" />
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%906_R-%TT%%CC%90601">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%015_R-%TT%%CC%01501" />
+                              </when>
+                            </choose>
 
-                            <!-- Source Selection -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%016_R-%TT%%CC%01601" />
-                            <!-- Source Selection State -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%017_R-%TT%%CC%01701" />
+                            <!-- Source Selection + State -->
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%907_R-%TT%%CC%90701">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%016_R-%TT%%CC%01601" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%017_R-%TT%%CC%01701" />
+                              </when>
+                            </choose>
 
                             <!-- Start Default Notification -->
                             <ComObjectRefRef RefId="%AID%_O-%TT%%CC%018_R-%TT%%CC%01801" />
                             <!-- Start Notification Number -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%019_R-%TT%%CC%01901" />                       
+                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%019_R-%TT%%CC%01901" />
                             <!-- Titeldaten -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%028_R-%TT%%CC%02801" />
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%029_R-%TT%%CC%02901" />
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%030_R-%TT%%CC%03001" />
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%908_R-%TT%%CC%90801">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%028_R-%TT%%CC%02801" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%029_R-%TT%%CC%02901" />
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%030_R-%TT%%CC%03001" />
+                              </when>
+                            </choose>
                           </when>
                         </choose> <!--Sonos Channel Usage  -->
 
