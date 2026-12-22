@@ -245,3 +245,62 @@ function SON_btnCommApply(device, online, progress, context) {
     }
     result.value = lines.length ? lines.join("\n") : "Kein Kanal gewählt.";
 }
+
+// ---------------------------------------------------------------------------
+// Benachrichtigungen: Erklärtexte und Sortieren (offline, ohne Verbindung zum Gerät)
+
+function SON_notText(device, nr) {
+    var count = device.getParameterByName("SONNOT_NotificationCount").value;
+    if (nr < 1 || nr > count)
+        return "Benachrichtigung " + nr + " ist nicht verfügbar";
+    var name = device.getParameterByName("SONNOT_NotificationName" + nr).value;
+    var text = name ? name : "Benachrichtigung " + nr;
+    if (device.getParameterByName("SONNOT_NotificationSuspended" + nr).value == 1)
+        text += " (suspendiert)";
+    return text;
+}
+
+function SON_speakerText(device, ch) {
+    var usage = device.getParameterByName("SON_CH" + ch + "SonosChannelUsage").value;
+    var name = device.getParameterByName("SON_CH" + ch + "SonosName").value;
+    var text = name ? name : "Lautsprecher " + ch;
+    if (usage == 0)
+        text += " (deaktiviert)";
+    return text;
+}
+
+// Kurzbeschreibung eines Ablaufs, z. B. "Klingel » Küche, 3 s · Besucher Haustür » Küche"
+var SON_seqActionText = ["", "", "Pause", "Fortsetzen", "Stopp", "Lautstärke", "Stumm", "Stumm aus", "Tonquelle", "Gruppe von", "Aus Gruppe lösen", "Warten"];
+
+function SON_btnSeqInfo(device, online, progress, context) {
+    var seq = context.Seq;
+    var pre = "SONSEQ_Seq" + seq;
+    var count = device.getParameterByName(pre + "StepCount").value;
+    var parts = [];
+    for (var s = 1; s <= count; s++) {
+        var action = device.getParameterByName(pre + "Step" + s + "Action").value;
+        if (action == 0)
+            continue;
+        if (action == 11) {
+            parts.push(device.getParameterByName(pre + "Step" + s + "WaitTime").value + " " + ["s", "min", "h"][device.getParameterByName(pre + "Step" + s + "WaitBase").value]);
+            continue;
+        }
+        var what;
+        if (action == 1)
+            what = SON_notText(device, device.getParameterByName(pre + "Step" + s + "Sound").value);
+        else if (action == 5)
+            what = "Lautstärke " + device.getParameterByName(pre + "Step" + s + "Volume").value + " %";
+        else if (action == 8)
+            what = "Tonquelle " + device.getParameterByName(pre + "Step" + s + "Source").value;
+        else if (action == 9)
+            what = "Gruppe von " + SON_speakerText(device, device.getParameterByName(pre + "Step" + s + "Room").value);
+        else
+            what = SON_seqActionText[action];
+        var rooms = [];
+        for (var r = 1; r <= 15; r++)
+            if (device.getParameterByName(pre + "Step" + s + "Room" + r).value == 1)
+                rooms.push(SON_speakerText(device, r));
+        parts.push(what + " » " + (rooms.length ? rooms.join(", ") : "kein Lautsprecher"));
+    }
+    device.getParameterByName(pre + "Info").value = SON_commFit(parts.length ? parts.join(" · ") : "keine Schritte", 80);
+}

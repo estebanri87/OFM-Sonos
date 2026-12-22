@@ -36,47 +36,49 @@
               <ParameterType Id="%AID%_PT-SONNOTFileName" Name="SONNOTFileName">
                 <TypeText SizeInBit="512" /> <!-- 64 Zeichen -->
               </ParameterType>
-              <ParameterType Id="%AID%_PT-SONNOTChannelActive" Name="SONNOTChannelActive">
-                <TypeRestriction Base="Value" SizeInBit="1">
-                  <Enumeration Text="Deaktiviert" Value="0" Id="%ENID%" />
-                  <Enumeration Text="Aktiviert" Value="1" Id="%ENID%" />
-                </TypeRestriction>
-              </ParameterType>
             </ParameterTypes>
             <Parameters>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
+                <Parameter Id="%AID%_UP-%TT%00001" Name="NotificationCount" ParameterType="%AID%_PT-SONNOTNumChannels" Offset="0" BitOffset="0" Text="Verfügbare Benachrichtigungen" Value="1" SuffixText=" von %N%" />
+              </Union>
             </Parameters>
             <ParameterRefs>
+              <ParameterRef Id="%AID%_UP-%TT%00001_R-%TT%0000101" RefId="%AID%_UP-%TT%00001" />
             </ParameterRefs>
           </Static>
           <Dynamic>
             <Channel Name="MainChannel" Text="Sonos Benachrichtigungen" Number="%PREFIX%" Id="%AID%_CH-%TT%" Icon="bell-outline">
 
-              <ParameterBlock Id="%AID%_PB-nnn" Name="SonosSettings" Text="Allgemein" Icon="cog-outline" HelpContext="SON-SonosBenachrichtigungen">
-
-								<ParameterSeparator Id="%AID%_PS-nnn" Text="Sonos Benachrichtigungen" UIHint="Headline" />
-									
-              </ParameterBlock>
-
-              <!-- Kanalauswahl: je Kanal eine einzeilige Tabelle (OpenKNX-Standard) -->
-              <ParameterBlock Id="%AID%_PB-nnn" Name="SONNOTChannelSelect" Text="Kanalauswahl" Icon="format-list-bulleted-type" HelpContext="BASE-ChannelSelect">
+              <ParameterBlock Id="%AID%_PB-nnn" Name="SONNOTList" Text="Benachrichtigungen &amp; Klänge" Icon="bell-outline" HelpContext="SON-BenachrichtigungTabelle">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Benachrichtigungen &amp; Klänge" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00001_R-%TT%0000101" HelpContext="SON-BenachrichtigungTabelle" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
                 <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
                   <Rows>
                     <Row Id="%AID%_PB-nnn_R-1" />
                   </Rows>
                   <Columns>
-                    <Column Id="%AID%_PB-nnn_C-1" Width="25%" />
-                    <Column Id="%AID%_PB-nnn_C-2" Width="35%" />
-                    <Column Id="%AID%_PB-nnn_C-3" Width="40%" />
+                    <Column Id="%AID%_PB-nnn_C-1" Width="5%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Width="25%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Width="5%" />
+                    <Column Id="%AID%_PB-nnn_C-4" Width="20%" />
+                    <Column Id="%AID%_PB-nnn_C-5" Width="33%" />
+                    <Column Id="%AID%_PB-nnn_C-6" Width="12%" />
                   </Columns>
-                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,1" UIHint="Headline" Text="Kanal" />
-                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,2" UIHint="Headline" Text="Kanalaktivität" />
-                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,3" UIHint="Headline" Text="Beschreibung" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,2" UIHint="Headline" Text="Name" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,3" UIHint="Headline" Text="S*" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,4" UIHint="Headline" Text="Quelle" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,5" UIHint="Headline" Text="Gong / Datei / URL" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,6" UIHint="Headline" Text="Lautstärke" />
                 </ParameterBlock>
-                <op:include href="SonosModule.Notifications.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Settings']/*" type="template" prefix="SONNOT" IsInner="true" />
+                <op:include href="SonosModule.Notifications.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/*" type="template" prefix="SONNOT" IsInner="true" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="S*) Suspendiert die Benachrichtigung, ohne die Parameter und KO-Zuordnungen zu löschen" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Dateien als MP3 über die Webseite des Geräts (Menü Dateimanager) hochladen und nur den Dateinamen eintragen, z. B. waschmaschine.mp3." UIHint="Information" />
               </ParameterBlock>
 
-              <!-- Kanal-Tabs (nur aktivierte Kanäle) -->
-              <op:include href="SonosModule.Notifications.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Channel']/*" type="template" prefix="SONNOT" IsInner="true" />
+              <!-- Abläufe: Übersicht und je Ablauf eine Seite -->
+              <op:include href="SonosModule.Sequences.parts.xml" xpath="//Dynamic/ChannelIndependentBlock/*" prefix="SONSEQ" />
             </Channel>
 
         </Dynamic>

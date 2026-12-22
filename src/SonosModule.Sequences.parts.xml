@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-model href="../../../../Organization/knxprod-support/knx_project_20/knx-editor.xsd" type="application/xml" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20" CreatedBy="KNX MT" ToolVersion="5.1.255.16695">
+  <!-- Seiten "Abläufe" (Übersicht) und je Ablauf eine Seite. Eigene Datei, damit sie nur dort erscheinen,
+       wo SonosModule.Notifications.share.xml sie mit prefix="SONSEQ" einbindet. -->
+  <ManufacturerData>
+    <Manufacturer>
+      <ApplicationPrograms>
+        <ApplicationProgram>
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <ParameterBlock Id="%AID%_PB-nnn" Name="SONSEQList" Text="Abläufe" Icon="format-list-bulleted-type" HelpContext="SON-Ablaeufe">
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Abläufe" UIHint="Headline" />
+                <ParameterRefRef RefId="%AID%_UP-%TT%00001_R-%TT%0000101" HelpContext="SON-Ablaeufe" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="" UIHint="HorizontalRuler" />
+                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                  <Rows>
+                    <Row Id="%AID%_PB-nnn_R-1" />
+                  </Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-nnn_C-1" Width="5%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Width="28%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Width="19%" />
+                    <Column Id="%AID%_PB-nnn_C-4" Width="48%" />
+                  </Columns>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Nr." UIHint="Headline" Cell="1,1" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Name" UIHint="Headline" Cell="1,2" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Information" UIHint="Headline" Cell="1,4" />
+                </ParameterBlock>
+                <op:include href="SonosModule.Sequences.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Settings']/*" type="template" prefix="SONSEQ" IsInner="true" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Jeder Ablauf hat ein Objekt „&lt;Name&gt;: Auslösen“ und eine eigene Seite mit Auslöser und bis zu 8 Schritten." UIHint="Information" />
+              </ParameterBlock>
+              <op:include href="SonosModule.Sequences.templ.xml" xpath="//Dynamic/ChannelIndependentBlock/ParameterBlock[@Name='Channel']/*" type="template" prefix="SONSEQ" IsInner="true" />
+            </ChannelIndependentBlock>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

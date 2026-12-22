@@ -7,39 +7,32 @@
         <ApplicationProgram>
           <Static>
             <Parameters>
-              <!-- Beschreibung: kein Memory, nur in der ETS -->
-              <Parameter Id="%AID%_P-%TT%%CC%011" Name="NotificationName%C%" ParameterType="%AID%_PT-Text40Byte" Text="Beschreibung" Value="" />
-              <!-- Beschreibung für die Baumansicht, bei Suspendiert mit Markierung; nur in der ETS -->
-              <Parameter Id="%AID%_P-%TT%%CC%998" Name="NotificationNameDisplay%C%" ParameterType="%AID%_PT-Text45Byte" Text="Beschreibung (Anzeige)" Value="" Access="Read" op:configTransfer="never" />
+              <!-- Name: kein Memory, nur in der ETS -->
+              <Parameter Id="%AID%_P-%TT%%CC%011" Name="NotificationName%C%" ParameterType="%AID%_PT-Text40Byte" Text="Name" Value="" />
               <!-- Suspendiert: Byte 0 des Kanalblocks war frei -->
               <Union SizeInBit="8">
                 <Memory CodeSegment="%MID%" Offset="0" BitOffset="0" />
-                <Parameter Id="%AID%_UP-%TT%%CC%012" Name="NotificationSuspended%C%" ParameterType="%AID%_PT-Suspended" Offset="0" BitOffset="0" Text="Suspendiert" Value="0" />
+                <Parameter Id="%AID%_UP-%TT%%CC%012" Name="NotificationSuspended%C%" ParameterType="%AID%_PT-CheckBox" Offset="0" BitOffset="0" Text="Suspendiert" Value="0" />
                 <!-- Quelle: URL (wie bisher, Standard für bestehende Projekte), Datei auf dem Gerät oder eingebauter Gong -->
                 <Parameter Id="%AID%_UP-%TT%%CC%013" Name="NotificationSource%C%" ParameterType="%AID%_PT-SONNOTSource" Offset="0" BitOffset="1" Text="Quelle" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%014" Name="NotificationGong%C%" ParameterType="%AID%_PT-SONNOTGong" Offset="0" BitOffset="3" Text="Gong" Value="0" />
               </Union>
 
-              <!-- // M-00FA_A-AE30-05-0000_UP-2010010 -->
-
               <!-- Notification sounds -->
               <Union SizeInBit="1208">
                 <Memory CodeSegment="%MID%" Offset="1" BitOffset="0" />
                 <!-- Notification URL *** ID of SON Modul used to be downward compatible ** -->
-                <Parameter Id="%AID%_UP-2010%CC%0" Name="NotificationUrl%C%" ParameterType="%AID%_PT-SONNOTNotificationUri" Offset="0" BitOffset="0" Text="URL" Value="" />
+                <Parameter Id="%AID%_UP-2010%CC%0" Name="NotificationUrl%C%" ParameterType="%AID%_PT-SONNOTNotificationUri" Offset="0" BitOffset="0" Text="URL" Value="" op:nowarn="true" />
                 <!-- ^^^ 150 chars = 150 bytes ^^^-->
                 <!-- Dateiname bei Quelle "Datei auf dem Gerät": dieselben Bytes wie die URL, je nach Quelle ist nur eines sichtbar -->
-                <Parameter Id="%AID%_UP-%TT%%CC%015" Name="NotificationFile%C%" ParameterType="%AID%_PT-SONNOTFileName" Offset="0" BitOffset="0" Text="Dateiname" Value="" />
+                <Parameter Id="%AID%_UP-%TT%%CC%015" Name="NotificationFile%C%" ParameterType="%AID%_PT-SONNOTFileName" Offset="0" BitOffset="0" Text="Dateiname" Value="" op:nowarn="true" />
                 <!-- Notification volume *** ID of SON Modul used to be downward compatible **  -->
-                <Parameter Id="%AID%_UP-2010%CC%1" Name="NotificationVolume%C%" ParameterType="%AID%_PT-SONNOTNotificationVolume" Offset="150" BitOffset="1" Text="Lautstärke" Value="25" SuffixText="%" />                
-                <!-- Kanalaktivität: oberstes Bit des Lautstärke-Bytes -->
-                <Parameter Id="%AID%_UP-%TT%%CC%010" Name="NotificationActive%C%" ParameterType="%AID%_PT-SONNOTChannelActive" Offset="150" BitOffset="0" Text="Kanalaktivität" Value="0" />
-              </Union> 
+                <Parameter Id="%AID%_UP-2010%CC%1" Name="NotificationVolume%C%" ParameterType="%AID%_PT-SONNOTNotificationVolume" Offset="150" BitOffset="1" Text="Lautstärke" Value="25" SuffixText="%" />
+                <!-- Bit 0 des Lautstärke-Bytes: bis 0.9 "Kanalaktivität", jetzt frei (ersetzt durch "Verfügbare Benachrichtigungen") -->
+              </Union>
             </Parameters>
             <ParameterRefs>
-              <ParameterRef Id="%AID%_UP-%TT%%CC%010_R-%TT%%CC%01001" RefId="%AID%_UP-%TT%%CC%010" />
               <ParameterRef Id="%AID%_P-%TT%%CC%011_R-%TT%%CC%01101" RefId="%AID%_P-%TT%%CC%011" />
-              <ParameterRef Id="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" RefId="%AID%_P-%TT%%CC%998" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" RefId="%AID%_UP-%TT%%CC%012" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" RefId="%AID%_UP-%TT%%CC%013" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" RefId="%AID%_UP-%TT%%CC%014" />
@@ -49,78 +42,45 @@
               <!-- Notification volume *** ID of SON Modul used to be downward compatible ** -->
               <ParameterRef Id="%AID%_UP-2010%CC%1_R-2010%CC%101" RefId="%AID%_UP-2010%CC%1" />
             </ParameterRefs>
-            <ParameterCalculations>
-              <!-- Suspendierte Kanäle in der Baumansicht kennzeichnen -->
-              <ParameterCalculation Id="%AID%_PC-%TT%%CC%002" Language="JavaScript" Name="MarkInactive%CC%"
-                                    RLTransformationFunc="BASE_MarkInactiveChannel" RLTransformationParameters="{&quot;InactiveValue&quot;:1}"
-                                    LRTransformationFunc="BASE_Nop">
-                <LParameters>
-                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" AliasName="TextOutput" />
-                </LParameters>
-                <RParameters>
-                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%011_R-%TT%%CC%01101" AliasName="TextInput" />
-                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" AliasName="InactiveControl" />
-                </RParameters>
-              </ParameterCalculation>
-            </ParameterCalculations>
-            <ComObjectTable>
-            </ComObjectTable>
-            <ComObjectRefs>
-            </ComObjectRefs>
           </Static>
           <Dynamic>
             <ChannelIndependentBlock>
-              <!-- Eine eigene Tabelle je Kanal auf der Seite "Kanalauswahl". -->
-              <ParameterBlock Id="%AID%_PB-nnn" Name="Settings">
-                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
-                  <Rows>
-                    <Row Id="%AID%_PB-nnn_R-1" />
-                  </Rows>
-                  <Columns>
-                    <Column Id="%AID%_PB-nnn_C-1" Width="25%" />
-                    <Column Id="%AID%_PB-nnn_C-2" Width="35%" />
-                    <Column Id="%AID%_PB-nnn_C-3" Width="40%" />
-                  </Columns>
-                  <ParameterSeparator Id="%AID%_PS-nnn" Cell="1,1" Text="Benachrichtigung %C%" />
-                  <!-- nur hier wird ein Kanal aktiviert/deaktiviert -->
-                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%010_R-%TT%%CC%01001" Cell="1,2" HelpContext="BASE-ChannelSelect" />
-                  <!-- Beschreibung bleibt auch bei Deaktiviert sichtbar -->
-                  <ParameterRefRef RefId="%AID%_P-%TT%%CC%011_R-%TT%%CC%01101" Cell="1,3" HelpContext="BASE-ChannelName" />
-                </ParameterBlock>
-              </ParameterBlock>
-
-              <!-- Kanal-Tab, nur für aktivierte Benachrichtigungen. -->
-              <ParameterBlock Id="%AID%_PB-nnn" Name="Channel">
-                <choose ParamRefId="%AID%_UP-%TT%%CC%010_R-%TT%%CC%01001">
-                  <when test="=1">
-                    <ParameterBlock Id="%AID%_PB-%C%2" Name="Sonos%C%Notifications" Text="Benachrichtigung %C%: {{0: ...}}" TextParameterRefId="%AID%_P-%TT%%CC%998_R-%TT%%CC%99801" Icon="bell-outline" HelpContext="SON-SonosBenachrichtigung" >
-                      <ParameterBlock Id="%AID%_PB-%TT%%CC%02" Name="SON%C%NotificationWrapper" Inline="true">
-                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
-                        <ParameterRefRef IndentLevel="1" RefId="%AID%_P-%TT%%CC%011_R-%TT%%CC%01101" HelpContext="BASE-ChannelName" />
-                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" HelpContext="BASE-ChannelSuspended" />
-
-                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" HelpContext="SON-BenachrichtigungQuelle" />
-                        <choose ParamRefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301">
-                          <when test="0">
-                            <!-- Notification URL *** ID of SON Modul used to be downward compatible **  -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-2010%CC%0_R-2010%CC%001"  />
-                          </when>
-                          <when test="1">
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%015_R-%TT%%CC%01501" HelpContext="SON-BenachrichtigungQuelle" />
-                            <ParameterSeparator Id="%AID%_PS-nnn" Text="MP3-Datei über die Webseite des Geräts (Menü Dateimanager) hochladen und hier nur den Dateinamen eintragen, z. B. waschmaschine.mp3." UIHint="Information" />
-                          </when>
-                          <when test="2">
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" HelpContext="SON-BenachrichtigungQuelle" />
-                          </when>
-                        </choose>
-
-                        <!-- Notification volume *** ID of SON Modul used to be downward compatible ** -->
-                        <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-2010%CC%1_R-2010%CC%101"  />
-                      </ParameterBlock>
-                    </ParameterBlock>
-                  </when>
-                </choose>
-              </ParameterBlock>
+              <!-- Eine Tabellenzeile je Benachrichtigung, sichtbar bis "Verfügbare Benachrichtigungen" -->
+              <choose ParamRefId="%AID%_UP-%TT%00001_R-%TT%0000101">
+                <when test="&gt;=%C%">
+                  <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                    <Rows>
+                      <Row Id="%AID%_PB-nnn_R-1" />
+                    </Rows>
+                    <Columns>
+                      <Column Id="%AID%_PB-nnn_C-1" Width="5%" />
+                      <Column Id="%AID%_PB-nnn_C-2" Width="25%" />
+                      <Column Id="%AID%_PB-nnn_C-3" Width="5%" />
+                      <Column Id="%AID%_PB-nnn_C-4" Width="20%" />
+                      <Column Id="%AID%_PB-nnn_C-5" Width="33%" />
+                      <Column Id="%AID%_PB-nnn_C-6" Width="12%" />
+                    </Columns>
+                    <ParameterSeparator Id="%AID%_PS-nnn" Text="%C%." Cell="1,1" />
+                    <ParameterRefRef RefId="%AID%_P-%TT%%CC%011_R-%TT%%CC%01101" Cell="1,2" HelpContext="SON-BenachrichtigungTabelle" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%%CC%012_R-%TT%%CC%01201" Cell="1,3" HelpContext="BASE-ChannelSuspended" />
+                    <ParameterRefRef RefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301" Cell="1,4" HelpContext="SON-BenachrichtigungQuelle" />
+                    <choose ParamRefId="%AID%_UP-%TT%%CC%013_R-%TT%%CC%01301">
+                      <when test="0">
+                        <!-- Notification URL *** ID of SON Modul used to be downward compatible **  -->
+                        <ParameterRefRef RefId="%AID%_UP-2010%CC%0_R-2010%CC%001" Cell="1,5" HelpContext="SON-BenachrichtigungQuelle" />
+                      </when>
+                      <when test="1">
+                        <ParameterRefRef RefId="%AID%_UP-%TT%%CC%015_R-%TT%%CC%01501" Cell="1,5" HelpContext="SON-BenachrichtigungQuelle" />
+                      </when>
+                      <when test="2">
+                        <ParameterRefRef RefId="%AID%_UP-%TT%%CC%014_R-%TT%%CC%01401" Cell="1,5" HelpContext="SON-BenachrichtigungQuelle" />
+                      </when>
+                    </choose>
+                    <!-- Notification volume *** ID of SON Modul used to be downward compatible ** -->
+                    <ParameterRefRef RefId="%AID%_UP-2010%CC%1_R-2010%CC%101" Cell="1,6" HelpContext="SON-BenachrichtigungTabelle" />
+                  </ParameterBlock>
+                </when>
+              </choose>
             </ChannelIndependentBlock>
           </Dynamic>
         </ApplicationProgram>

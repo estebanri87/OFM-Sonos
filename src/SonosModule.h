@@ -4,6 +4,7 @@
 #include "LedFunctionSonosOnlineState.h"
 #include "SonosApi.h"
 #include "SonosDiscovery.h"
+#include "SonosGroupNotification.h"
 #include "SonosWebPage.h"
 #if USE_ESP_ASNC_WEB_SERVER
 #include <ESPAsyncWebServer.h>
@@ -26,6 +27,24 @@ class SonosModule : public SonosChannelOwnerModule
     volatile bool _channelSetup1Called = false;
     bool _networkConnected = false;
     SonosDiscovery _discovery;
+#ifdef ARDUINO_ARCH_ESP32
+    SonosGroupNotification _groupNotification;
+    uint32_t _loggedGroupSeq = 0;
+    uint32_t _loggedRepeatSeq = 0;
+    // Abläufe: Warteschlange der ausgelösten Abläufe (Index 0..14) und Zustand des laufenden
+    static const uint8_t SeqQueueSize = 8;
+    uint8_t _seqQueue[SeqQueueSize];
+    uint8_t _seqQueueLength = 0;
+    int8_t _seqRunning = -1;
+    uint8_t _seqStep = 0;
+    bool _seqStepStarted = false;
+    uint32_t _seqStepStart = 0;
+    uint32_t _seqWaitMs = 0;
+    uint8_t _seqLastValue[SONSEQ_ChannelCount]; // 0, 1 oder 0xFF = noch kein Telegramm
+    void triggerSequence(uint8_t sequenceIndex);
+    void runSequences();
+    void startSequenceStep(uint8_t sequenceIndex, uint8_t step);
+#endif
 #if defined(OPENKNX_WEBSERVER)
     SonosWebPage _webPage{*this};
 #endif
@@ -51,6 +70,13 @@ class SonosModule : public SonosChannelOwnerModule
     // Gegenstelle des ETS-Inbetriebnahmeskripts (SonosModule.script.js)
     bool processFunctionProperty(uint8_t objectIndex, uint8_t propertyId, uint8_t length, uint8_t *data, uint8_t *resultData, uint8_t &resultLength) override;
     SonosChannel* getChannel(uint8_t channelIndex);
+#ifdef ARDUINO_ARCH_ESP32
+    // Vom Webserver: ein Lautsprecher holt einen Klang ab
+    void notificationFetched(uint32_t ip, size_t size) { _groupNotification.fetched(ip, size); }
+    // URL und Lautstärke einer Benachrichtigung; false, wenn sie nicht verfügbar, suspendiert
+    // oder ohne Webserver nicht abspielbar ist
+    static bool notificationSource(uint8_t notificationNumber, std::string &url, uint8_t &volume);
+#endif
     bool isInitialized();
 
   protected:

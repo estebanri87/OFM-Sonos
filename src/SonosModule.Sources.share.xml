@@ -33,6 +33,10 @@
                   <Enumeration Text="Sonos Uri"  Value="8" Id="%ENID%" />
                 </TypeRestriction>
               </ParameterType>
+              <!-- Tonquelle Nr. in den Abläufen der Benachrichtigungen -->
+              <ParameterType Id="%AID%_PT-SONSRCNumber" Name="SONSRCNumber">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="%N%" />
+              </ParameterType>
               <ParameterType Id="%AID%_PT-SONSourceUri" Name="SONSourceUri">
                 <TypeText SizeInBit="1200" /> <!-- 150 characters -->
               </ParameterType>

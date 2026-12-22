@@ -38,14 +38,15 @@
                 <Parameter Id="%AID%_UP-%TT%%CC%904" Offset="7" BitOffset="5" Name="CH%C%HideGroupVolumeRelative" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekt „Gruppenlautstärke Verringern/Erhöhen“ anzeigen" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%905" Offset="7" BitOffset="6" Name="CH%C%HideGroupMute" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Gruppe Mute“ anzeigen" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%906" Offset="7" BitOffset="7" Name="CH%C%HideJoinChannel" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekt „Kanal Nr beitreten“ anzeigen" Value="0" />
-                <Parameter Id="%AID%_UP-%TT%%CC%009" Offset="8" BitOffset="0" Name="CH%C%StandardNotification" ParameterType="%AID%_PT-SONNOTNumChannels" Text="Standard Benachrichtung Nr" Value="1" />
+                <!-- Byte 8: bis 0.9 "Standard Benachrichtigung Nr", jetzt frei (ersetzt durch Abläufe) -->
                 <Parameter Id="%AID%_UP-%TT%%CC%907" Offset="9" BitOffset="0" Name="CH%C%HideSource" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Tonquelle“ anzeigen" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%908" Offset="9" BitOffset="1" Name="CH%C%HideTrackInfo" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Titel, Künstler, Album“ anzeigen" Value="0" />
                 <Parameter Id="%AID%_UP-%TT%%CC%909" Offset="9" BitOffset="2" Name="CH%C%HideShuffleRepeat" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekte „Zufallswiedergabe, Wiederholen“ anzeigen" Value="0" />
-                <!-- 5 Bits free -->
+                <Parameter Id="%AID%_UP-%TT%%CC%910" Offset="9" BitOffset="3" Name="CH%C%HideNotificationNumber" ParameterType="%AID%_PT-OnOffYesNoInverted" Text="Objekt „Benachrichtigung Nr“ anzeigen" Value="1" />
+                <!-- 4 Bits free -->
 
                 <!-- %AID%_UP-%TT%%CC%0100 - %AID%_UP-%TT%%CC%800 -> Reserved for up to 89 Channels of SonosModule.Notifications.templ.xml to be downward compatible -->
-                <!-- %AID%_UP-%TT%%CC%901 - 909 used above; Next Id = AID%_UP-%TT%%CC%910 -->
+                <!-- %AID%_UP-%TT%%CC%901 - 910 used above; Next Id = AID%_UP-%TT%%CC%911 -->
               </Union>
           
             </Parameters>
@@ -71,7 +72,6 @@
               <!-- Disable Online Monitor -->
               <ParameterRef Id="%AID%_UP-%TT%%CC%008_R-%TT%%CC%00801" RefId="%AID%_UP-%TT%%CC%008" />
               <!-- Standard Notification -->
-              <ParameterRef Id="%AID%_UP-%TT%%CC%009_R-%TT%%CC%00901" RefId="%AID%_UP-%TT%%CC%009" />
               <!-- Titelwechsel und optionale KOs -->
               <ParameterRef Id="%AID%_UP-%TT%%CC%901_R-%TT%%CC%90101" RefId="%AID%_UP-%TT%%CC%901" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%902_R-%TT%%CC%90201" RefId="%AID%_UP-%TT%%CC%902" />
@@ -82,6 +82,7 @@
               <ParameterRef Id="%AID%_UP-%TT%%CC%907_R-%TT%%CC%90701" RefId="%AID%_UP-%TT%%CC%907" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%908_R-%TT%%CC%90801" RefId="%AID%_UP-%TT%%CC%908" />
               <ParameterRef Id="%AID%_UP-%TT%%CC%909_R-%TT%%CC%90901" RefId="%AID%_UP-%TT%%CC%909" />
+              <ParameterRef Id="%AID%_UP-%TT%%CC%910_R-%TT%%CC%91001" RefId="%AID%_UP-%TT%%CC%910" />
             </ParameterRefs>
             <ParameterCalculations>
               <!-- Haupttyp (Tabelle) und TypeSelect (Kanal-Tab) synchron halten -->
@@ -150,7 +151,6 @@
               <ComObject Id="%AID%_O-%TT%%CC%017" Number="%K17%" Name="CH%C%SourceState"         Text="%C% Tonquelle Status"                     FunctionText="Lautsprecher %C%: Ausgang, Spielt nicht=0 / Spielt=1"     ObjectSize="1 Byte" DatapointType="DPST-5-10" TransmitFlag="Enabled"  ReadFlag="Enabled"  UpdateFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />  
 
               <!-- Start Default Notification -->
-              <ComObject Id="%AID%_O-%TT%%CC%018" Number="%K18%" Name="CH%C%NotificationStart"   Text="%C% Standard Benachrichtigung starten"    FunctionText="Lautsprecher %C%: Eingang, Trigger=1"                     ObjectSize="1 Bit" DatapointType="DPST-1-17" TransmitFlag="Disabled" ReadFlag="Disabled" WriteFlag="Enabled"  UpdateFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />         
               <!-- Start Notification Number -->
               <ComObject Id="%AID%_O-%TT%%CC%019" Number="%K19%" Name="CH%C%NotificationNumber"  Text="%C% Benachrichtigung Nr. starten"         FunctionText="Lautsprecher %C%: Eingang, Kanalnummer"                   ObjectSize="1 Byte" DatapointType="DPST-5-10" TransmitFlag="Disabled" ReadFlag="Disabled" WriteFlag="Enabled"  UpdateFlag="Disabled" CommunicationFlag="Enabled" ReadOnInitFlag="Disabled" />         
                   
@@ -210,7 +210,6 @@
               <ComObjectRef Id="%AID%_O-%TT%%CC%017_R-%TT%%CC%01701" RefId="%AID%_O-%TT%%CC%017" Text="{{0: Lautsprecher %C%}}: Tonquellen Nr Status"                TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
 
               <!-- Benachrichtigungs starten -->
-              <ComObjectRef Id="%AID%_O-%TT%%CC%018_R-%TT%%CC%01801" RefId="%AID%_O-%TT%%CC%018" Text="{{0: Lautsprecher %C%}}: Benachrichtung starten"            TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
               
               <!-- Benachrichtigungsnummer -->
               <ComObjectRef Id="%AID%_O-%TT%%CC%019_R-%TT%%CC%01901" RefId="%AID%_O-%TT%%CC%019" Text="{{0: Lautsprecher %C%}}: Benachrichtigung Nr starten"            TextParameterRefId="%AID%_P-%TT%%CC%002_R-%TT%%CC%00201" />
@@ -285,12 +284,11 @@
                         <choose ParamRefId="%AID%_UP-%TT%%CC%001_R-%TT%%CC%00101">  <!--Sonos Channel Usage  -->
                           <when test="2 3 4" >  <!-- active with control -->   
                             
-                            <!-- Standard Notification -->
-                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%009_R-%TT%%CC%00901" HelpContext="%DOC%" />
                             <!-- Optionale KOs -->
                             <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%906_R-%TT%%CC%90601" HelpContext="SON-ObjekteAnzeigen" />
                             <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%907_R-%TT%%CC%90701" HelpContext="SON-ObjekteAnzeigen" />
                             <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%908_R-%TT%%CC%90801" HelpContext="SON-ObjekteAnzeigen" />
+                            <ParameterRefRef IndentLevel="1" RefId="%AID%_UP-%TT%%CC%910_R-%TT%%CC%91001" HelpContext="SON-ObjekteAnzeigen" />
 
                           </when>
                               
@@ -413,10 +411,12 @@
                               </when>
                             </choose>
 
-                            <!-- Start Default Notification -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%018_R-%TT%%CC%01801" />
-                            <!-- Start Notification Number -->
-                            <ComObjectRefRef RefId="%AID%_O-%TT%%CC%019_R-%TT%%CC%01901" />
+                            <!-- Start Notification Number (optional, Standard: ausgeblendet) -->
+                            <choose ParamRefId="%AID%_UP-%TT%%CC%910_R-%TT%%CC%91001">
+                              <when test="0">
+                                <ComObjectRefRef RefId="%AID%_O-%TT%%CC%019_R-%TT%%CC%01901" />
+                              </when>
+                            </choose>
                             <!-- Titeldaten -->
                             <choose ParamRefId="%AID%_UP-%TT%%CC%908_R-%TT%%CC%90801">
                               <when test="0">

@@ -96,6 +96,8 @@ class SonosChannel : public OpenKNX::Channel, protected SonosApiNotificationHand
         void start(const std::shared_ptr<SonosChannelPlayHandle>& playHandler);
         void joinToGroupCoordinatorOf(SonosChannel* channel);
         void unjoin();
+        // Aktion eines Ablaufs (PT_SONSEQAction), außer "Benachrichtigung abspielen"
+        void sequenceAction(uint8_t action, uint8_t value);
         void play(bool play = true);
         void pause();   
         void shuffle(bool shuffle);

@@ -10,6 +10,7 @@
 #include "SonosModule.h"
 #include "SonosGongs.h"
 #include <LittleFS.h>
+#include <lwip/sockets.h>
 
 using namespace OpenKNX::Network;
 
@@ -53,6 +54,25 @@ namespace
         res.setLayout(true);
         res.setActiveMenu("/son");
         res.send(html.c_str());
+    }
+
+    // Verbindung nach dem Abholen freigeben: jeder offene Socket fehlt den anderen Lautsprechern, und
+    // sie schließen erst am Ende der Wiedergabe. Nur die Empfangsrichtung schließen: die Antwort geht
+    // noch vollständig raus, danach sieht der Webserver das Verbindungsende und gibt den Socket frei.
+    void closeAfterResponse(WebRequest &req, WebResponse &res)
+    {
+        res.setHeader("Connection", "close");
+        for (int fd = LWIP_SOCKET_OFFSET; fd < LWIP_SOCKET_OFFSET + CONFIG_LWIP_MAX_SOCKETS; fd++)
+        {
+            sockaddr_in6 peer = {};
+            socklen_t len = sizeof(peer);
+            if (lwip_getpeername(fd, (sockaddr *)&peer, &len) == 0 && peer.sin6_family == AF_INET6 &&
+                ntohs(peer.sin6_port) == req.getRemotePort() && peer.sin6_addr.un.u32_addr[3] == (uint32_t)req.getRemoteAddr())
+            {
+                lwip_shutdown(fd, SHUT_RD);
+                return;
+            }
+        }
     }
 
     void sendBack(WebResponse &res, const char *message)
@@ -371,6 +391,8 @@ void SonosWebPage::handleMedia(WebRequest &req, WebResponse &res)
         res.send("Lesefehler");
         return;
     }
+    _module.notificationFetched((uint32_t)req.getRemoteAddr(), size);
+    closeAfterResponse(req, res);
     res.setContentType(mimeOf(name));
     res.send(buffer, (int)size);
     free(buffer);
@@ -387,6 +409,8 @@ void SonosWebPage::handleGong(WebRequest &req, WebResponse &res)
         return;
     }
     const SonosGong &gong = SonosGongs[n - 1];
+    _module.notificationFetched((uint32_t)req.getRemoteAddr(), gong.length);
+    closeAfterResponse(req, res);
     res.setContentType(gong.mime);
     res.sendStatic(gong.data, (int)gong.length);
 }

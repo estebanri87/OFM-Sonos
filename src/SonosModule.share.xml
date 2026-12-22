@@ -2,7 +2,7 @@
 <?xml-model href="../../../../Organization/knxprod-support/knx_project_20/knx-editor.xsd" type="application/xml" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/14" CreatedBy="KNX MT" ToolVersion="5.1.255.16695">
   <!-- Hilfsfunktionen des Inbetriebnahmeskripts ruft kein EventHandler direkt auf -->
-  <op:nowarn id="3" regex="SON_comm" />
+  <op:nowarn id="3" regex="SON_(comm|notText|speakerText)" />
   
   <ManufacturerData>
     <Manufacturer>
@@ -54,6 +54,10 @@
               </ParameterType>
 
 
+              <!-- Lautsprecher Nr. in den Abläufen der Benachrichtigungen -->
+              <ParameterType Id="%AID%_PT-SONChannelNumber" Name="SONChannelNumber">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="%N%" />
+              </ParameterType>
               <op:include href="SonosModule.commissioning.parts.xml" xpath="//ParameterTypes/*" prefix="SON" />
             </ParameterTypes>
             <Parameters>

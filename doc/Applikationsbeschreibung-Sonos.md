@@ -110,10 +110,11 @@ Die relative Lautstärkeänderung in Prozent bei Verwendung des Eingangs "Lautst
 
 Die relative Lautstärkeänderung der Gruppe in Prozent bei Verwendung des Eingangs "Gruppenlautstärke Verringern/Erhöhen"
 
-<!-- DOC -->
-### Standard Benachrichtung Nr
+### Benachrichtigungen am Lautsprecher
 
-Die Benachrichtung die abgespielt werden soll wenn das Gruppenobjekt "Standard Benachrichtigung starten" ein Trigger Signal (1) empfängt.
+Benachrichtigungen werden über **Abläufe** ausgelöst (Kanal "Sonos Benachrichtigungen"). Das frühere Objekt "Standard Benachrichtigung starten" und der Parameter "Standard Benachrichtung Nr" sind entfallen; ein Ablauf mit nur diesem Lautsprecher ersetzt sie.
+
+Das Objekt "Benachrichtigung Nr starten" (1 Byte, spielt die gesendete Nummer auf diesem Lautsprecher) gibt es weiterhin. Es ist standardmäßig ausgeblendet und wird über "Objekt „Benachrichtigung Nr“ anzeigen" eingeblendet.
 
 ### Titelwechsel über
 
@@ -300,14 +301,38 @@ Stellt die Sonos URI mehrere Titel bereit, werden diese bei aktivierter Option i
 <!-- DOC HelpContext="SonosBenachrichtigungen" -->
 # Sonos Benachrichtigung
 
-Es können mehrere Benachrichtungstöne definiert werden, die über ein Objekt abgespielt werden könnnen.
+Der Kanal "Sonos Benachrichtigungen" hat zwei Teile, aufgebaut wie die Auslöser im AppControl Server:
 
-Die Benachrichtigungen werden auf der Seite Kanalauswahl aktiviert. Eine deaktivierte Benachrichtigung wird nicht abgespielt.
+- **Benachrichtigungen & Klänge**: die Bibliothek der Klänge, eine Tabelle mit je einer Zeile (Name, S = suspendiert, Quelle, Gong / Datei / URL, Lautstärke). "Verfügbare Benachrichtigungen" legt die Anzahl fest.
+- **Abläufe**: bis zu 15 Abläufe mit je einem Objekt "&lt;Name&gt;: Auslösen" und einer eigenen Seite.
+
+## Abläufe
+
+Die Übersicht "Abläufe" zeigt je Ablauf den Namen und mit **Info holen** eine Kurzbeschreibung, z. B. "Klingel » Küche, 3 s · Besucher Haustür » Küche".
+
+Auf der Seite eines Ablaufs:
+
+- **Bei EIN (1) starten? / Bei AUS (0) starten?**: bei welchem Wert des Objekts "Auslösen" der Ablauf startet.
+- **Wiederholungsfilter** (wie im Logikmodul): ob ein Telegramm mit demselben Wert wie das vorige den Ablauf erneut startet: alle, nur EIN-, nur AUS- oder keine Wiederholungen.
+- **Anzahl Schritte** (bis 8), nacheinander ausgeführt:
+  - **Aktion**: Benachrichtigung abspielen, Pause, Fortsetzen, Stopp, Lautstärke setzen, Stumm, Stumm aus, Tonquelle wechseln, Gruppe beitreten, Aus Gruppe lösen oder **Warten**.
+  - **Wert** (neben der Aktion): Nr. der Benachrichtigung aus der Tabelle, Lautstärke in %, Nr. der Tonquelle aus "Sonos Tonquellen" oder der Lautsprecher, dessen Gruppe beigetreten wird; bei "Warten" die Zeit mit Zeitbasis (Sekunde(n), Minute(n), Stunde(n)).
+  - **Lautsprecher**: unter dem Schritt stehen die aktiven Lautsprecher-Kanäle mit ihrer Beschreibung (Kanäle mit Verwendung "Deaktiviert" werden nicht angezeigt). Angehakte Lautsprecher starten gleichzeitig: das Gerät baut zu jedem eine eigene Verbindung auf und schickt den Abspielbefehl erst, wenn alle stehen.
+
+Kommt ein Auslöser, während ein anderer Ablauf läuft, wird er danach ausgeführt.
+
+Beispiele:
+
+| Ablauf | Auslöser | Schritte |
+|---|---|---|
+| Besucher Haustür | bei EIN | Benachrichtigung Klingel » Küche · Warten 3 s · Benachrichtigung Besucher Haustür » Küche |
+| Verzögerung aktiv | bei EIN | Pause » Küche · Warten 3 s · Benachrichtigung Verzögerung aktiv » Wohnzimmer |
+| Alarmanlage deaktiviert | bei AUS, keine Wiederholungen | Benachrichtigung Alarmanlage deaktiviert » Wohnzimmer |
 
 <!-- DOC HelpContext="SonosBenachrichtigung" -->
 ## Benachrichtung
 
-Die Nummer der Benachrichtigung ist die Nummer, die über das Objekt "Benachrichtigung Nr starten" gesendet wird.
+Die Nummer der Benachrichtigung (Zeile in der Tabelle) wird in den Abläufen bei "Benachrichtigung abspielen" gewählt und ist die Nummer, die über das Objekt "Benachrichtigung Nr starten" eines Lautsprechers gesendet wird.
 
 
 <!-- DOC HelpContext="BenachrichtigungQuelle" -->

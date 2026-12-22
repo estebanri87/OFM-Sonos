@@ -4,6 +4,9 @@ This module provides function to control of Sonsos speaker via the unoffical loc
 
 ## Release Notes
 
+- 0.12 Feature: Benachrichtigungen & Klänge als eine Tabelle mit Anzahl, Name, Suspendiert, Quelle und Lautstärke (statt Kanalauswahl und Einzelseiten)
+- 0.12 Feature: Abläufe (bis 15): je Ablauf ein Objekt "Auslösen", Auslöser bei 1/0/beiden und nur bei Wertwechsel, bis zu 8 Schritte (Klang, Warten, Pause, Abspielen, Stopp, Lautstärke, Stumm, Tonquelle, Gruppe beitreten/lösen) auf frei wählbaren Lautsprechern; mehrere Lautsprecher starten gleichzeitig
+- 0.12 Änderung: Objekt "Standard Benachrichtigung starten" und Parameter "Standard Benachrichtung Nr" entfallen (durch Abläufe ersetzt); "Benachrichtigung Nr starten" standardmäßig ausgeblendet
 - 0.9.1 Fix: Gongs und Dateien vom Gerät wurden nicht abgespielt (Adresse der Datei ging verloren)
 - 0.9.1 Fix: Benachrichtigungen scheiterten an zu wenig internem RAM für TLS; TLS nutzt jetzt den PSRAM
 - 0.9 Feature: Titelwechsel über ein kombiniertes oder zwei getrennte KOs wählbar

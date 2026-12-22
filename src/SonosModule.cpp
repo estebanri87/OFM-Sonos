@@ -3,6 +3,7 @@
 #include "NetworkModule.h"
 #include "WiFi.h"
 #include "ConsoleWriterStream.h"
+#include "OpenKNX/Charset.hpp"
 #if defined(ARDUINO_ARCH_ESP32) && defined(BOARD_HAS_PSRAM)
 #include <esp_heap_caps.h>
 #include <mbedtls/platform.h>
@@ -46,6 +47,9 @@ OpenKNX::Channel *SonosModule::createChannel(uint8_t _channelIndex /* this param
 
 void SonosModule::setup()
 {
+#ifdef ARDUINO_ARCH_ESP32
+    memset(_seqLastValue, 0xFF, sizeof(_seqLastValue));
+#endif
 #if defined(ARDUINO_ARCH_ESP32) && defined(BOARD_HAS_PSRAM)
     if (psramFound())
         mbedtls_platform_set_calloc_free(sonosTlsCalloc, heap_caps_free);
@@ -124,6 +128,174 @@ void SonosModule::setup1()
     SonosChannelOwnerModule::setup1();
 }
 
+#ifdef ARDUINO_ARCH_ESP32
+bool SonosModule::notificationSource(uint8_t notificationNumber, std::string &url, uint8_t &volume)
+{
+    if (notificationNumber < 1 || notificationNumber > SONNOT_ChannelCount || notificationNumber > ParamSONNOT_NotificationCount)
+        return false;
+    auto _channelIndex = notificationNumber - 1;
+    if (ParamSONNOT_NotificationSuspended)
+        return false;
+    url.clear();
+    uint8_t source = ParamSONNOT_NotificationSource;
+    if (source == 0)
+        url = ParamSONNOT_NotificationUrlStr;
+    else
+    {
+#ifdef OPENKNX_WEBSERVER
+        // Datei bzw. Gong liefert der Webserver dieses Geräts; die Adresse mit der aktuellen IP
+        // zusammensetzen, damit die Benachrichtigung auch nach einem IP-Wechsel funktioniert.
+        url = std::string("http://") + openknxNetwork.localIP().toString().c_str();
+        if (source == 2)
+            url += "/son/gong?n=" + std::to_string(ParamSONNOT_NotificationGong + 1);
+        else
+        {
+            // ETS-Text (ISO-8859-15) -> UTF-8 -> URL-kodiert
+            std::string file = ParamSONNOT_NotificationFileStr;
+            std::string utf8;
+            OpenKNX::Charset::encodeUtf8(utf8, file.c_str(), file.size());
+            url += "/son/media?f=";
+            static const char hex[] = "0123456789ABCDEF";
+            for (unsigned char c : utf8)
+            {
+                if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~' || c == '/')
+                    url += (char)c;
+                else
+                {
+                    url += '%';
+                    url += hex[c >> 4];
+                    url += hex[c & 0x0F];
+                }
+            }
+        }
+#else
+        logError("Sonos.Module", "Benachrichtigung %d: Quelle Datei/Gong braucht den Webserver", notificationNumber);
+        return false;
+#endif
+    }
+    volume = ParamSONNOT_NotificationVolume;
+    return true;
+}
+
+// Ablauf auslösen: in die Warteschlange, ausgeführt wird er in runSequences()
+void SonosModule::triggerSequence(uint8_t sequenceIndex)
+{
+    for (uint8_t i = 0; i < _seqQueueLength; i++)
+        if (_seqQueue[i] == sequenceIndex)
+            return; // schon eingereiht
+    if (_seqQueueLength >= SeqQueueSize)
+    {
+        logInfoP("Ablauf %d: Warteschlange voll, ignoriert", sequenceIndex + 1);
+        return;
+    }
+    _seqQueue[_seqQueueLength++] = sequenceIndex;
+}
+
+// Schritt starten. Layout je Ablauf: Byte 0 Auslöser, Byte 1 Anzahl Schritte, je Schritt 4 Byte ab
+// SONSEQ_SeqStep1Action: Aktion (Bit 7-4), Wert, Räume 1-8, Räume 9-15 (Raum 1 = Bit 7);
+// bei "Warten" stehen in den Raum-Bytes Zeitbasis und Zeit wie im OGM-Common-Zeitmuster.
+void SonosModule::startSequenceStep(uint8_t sequenceIndex, uint8_t step)
+{
+    static_assert(SONSEQ_SeqStep2Action - SONSEQ_SeqStep1Action == 4, "Layout der Ablauf-Schritte geändert");
+    static_assert(SONSEQ_SeqStep1WaitTime == SONSEQ_SeqStep1Action + 2, "Layout der Ablauf-Schritte geändert");
+    static_assert(SONSEQ_SeqStep1Room1 == SONSEQ_SeqStep1Action + 2 && SONSEQ_SeqStep1Room9 == SONSEQ_SeqStep1Room1 + 1 && SONSEQ_SeqStep1Room1Mask == 0x80, "Layout der Räume geändert");
+    uint8_t _channelIndex = sequenceIndex;
+    uint32_t base = SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Action + step * 4);
+    uint8_t action = knx.paramByte(base) >> 4;
+    uint8_t value = knx.paramByte(base + 1);
+    uint16_t rooms = (knx.paramByte(base + 2) << 8) | knx.paramByte(base + 3);
+
+    std::vector<SonosChannel *> channels;
+    for (uint8_t r = 0; r < SON_ChannelCount && r < getNumberOfChannels(); r++)
+    {
+        if ((rooms & (0x8000 >> r)) == 0)
+            continue;
+        auto channel = getChannel(r);
+        if (channel != nullptr)
+            channels.push_back(channel);
+    }
+    if (channels.empty())
+        return;
+    if ((PT_SONSEQAction)action == PT_SONSEQAction::Sound)
+    {
+        std::string url;
+        uint8_t volume;
+        if (!notificationSource(value, url, volume))
+        {
+            logInfoP("Ablauf %d: Klang %d ist nicht verfügbar oder suspendiert", sequenceIndex + 1, value);
+            return;
+        }
+        std::vector<IPAddress> speakers;
+        for (auto channel : channels)
+        {
+            IPAddress ip = channel->speakerIP();
+            bool known = false;
+            for (auto &s : speakers)
+                known = known || s == ip;
+            if (!known)
+                speakers.push_back(ip);
+        }
+        logDebugP("Ablauf %d, Schritt %d: Klang %d auf %d Lautsprechern", sequenceIndex + 1, step + 1, value, speakers.size());
+        std::string own = std::string("http://") + openknxNetwork.localIP().toString().c_str() + "/son/";
+        _groupNotification.start(speakers, url, volume, url.compare(0, own.size(), own) == 0);
+        return;
+    }
+    for (auto channel : channels)
+        channel->sequenceAction(action, value);
+}
+
+// Bearbeitet den laufenden Ablauf; einer nach dem anderen, Schritte nacheinander mit Wartezeit
+void SonosModule::runSequences()
+{
+    if (_seqRunning < 0)
+    {
+        if (_seqQueueLength == 0)
+            return;
+        _seqRunning = _seqQueue[0];
+        for (uint8_t i = 1; i < _seqQueueLength; i++)
+            _seqQueue[i - 1] = _seqQueue[i];
+        _seqQueueLength--;
+        _seqStep = 0;
+        _seqStepStarted = false;
+        logDebugP("Ablauf %d startet", _seqRunning + 1);
+    }
+    if (!_seqStepStarted)
+    {
+        uint8_t _channelIndex = _seqRunning;
+        if (_seqStep >= ParamSONSEQ_SeqStepCount)
+        {
+            _seqRunning = -1;
+            return;
+        }
+        uint32_t base = SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Action + _seqStep * 4);
+        auto action = (PT_SONSEQAction)(knx.paramByte(base) >> 4);
+        if (action == PT_SONSEQAction::None)
+        {
+            _seqStep++;
+            return;
+        }
+        // Klang: erst, wenn der vorige samt einer Wiederholung erledigt ist. Warten: zählt ab dem Start des
+        // vorigen Klangs, nicht ab dem Beginn seines Verbindungsaufbaus.
+        if ((action == PT_SONSEQAction::Sound && _groupNotification.busy()) ||
+            (action == PT_SONSEQAction::Wait && _groupNotification.running()))
+            return;
+        _seqStepStarted = true;
+        _seqStepStart = millis();
+        _seqWaitMs = 0;
+        if (action == PT_SONSEQAction::Wait)
+            _seqWaitMs = paramDelay(knx.paramWord(base + 2));
+        else
+            startSequenceStep(_seqRunning, _seqStep);
+        return;
+    }
+    if (millis() - _seqStepStart >= _seqWaitMs)
+    {
+        _seqStep++;
+        _seqStepStarted = false;
+    }
+}
+#endif
+
 void SonosModule::processBeforeRestart()
 {
 }
@@ -144,6 +316,30 @@ void SonosModule::processInputKo(GroupObject &ko)
         default:
             break;
     }
+#ifdef ARDUINO_ARCH_ESP32
+    if (asap >= SONSEQ_KoBlockOffset && asap < SONSEQ_KoBlockOffset + SONSEQ_ChannelCount * SONSEQ_KoBlockSize)
+    {
+        uint8_t _channelIndex = (asap - SONSEQ_KoBlockOffset) / SONSEQ_KoBlockSize;
+        if (_channelIndex >= ParamSONSEQ_SequenceCount || ParamSONSEQ_SeqSuspended)
+            return;
+        uint8_t value = ko.value(DPT_Switch) ? 1 : 0;
+        uint8_t last = _seqLastValue[_channelIndex];
+        _seqLastValue[_channelIndex] = value;
+        if (value ? !ParamSONSEQ_SeqStartOn : !ParamSONSEQ_SeqStartOff)
+            return;
+        // Wiederholungsfilter wie im Logikmodul: gleicher Wert wie beim letzten Telegramm
+        if (last == value)
+        {
+            auto filter = ParamSONSEQ_SeqRepeatFilter;
+            if (filter == PT_SONSEQRepeatFilter::None ||
+                (filter == PT_SONSEQRepeatFilter::OnlyOn && value == 0) ||
+                (filter == PT_SONSEQRepeatFilter::OnlyOff && value == 1))
+                return;
+        }
+        triggerSequence(_channelIndex);
+        return;
+    }
+#endif
     SonosChannelOwnerModule::processInputKo(ko);
 }
 
@@ -159,6 +355,15 @@ bool SonosModule::processCommand(const std::string cmd, bool diagnoseKo)
         _sonosApi.setDebugSerial(nullptr);
         return true;
     }
+#ifdef ARDUINO_ARCH_ESP32
+    if (cmd.rfind("son seq ", 0) == 0)
+    {
+        int sequence = atoi(cmd.substr(8).c_str());
+        if (sequence >= 1 && sequence <= SONSEQ_ChannelCount)
+            triggerSequence(sequence - 1);
+        return true;
+    }
+#endif
     if (cmd == "son")
     {
         if (isInitialized())
@@ -211,6 +416,7 @@ bool SonosModule::processCommand(const std::string cmd, bool diagnoseKo)
 void SonosModule::showHelp()
 {
     openknx.console.printHelpLine("son", "Show sonos channels");
+    openknx.console.printHelpLine("son seq <N>", "Run sequence (Ablauf) N");
     openknx.console.printHelpLine("son<CC> uid", "Show sonos UID of channel CC. i.e. son01 uid");
     openknx.console.printHelpLine("son<CC> vol", "Show volume of channel CC. i.e. son01 vol");
     openknx.console.printHelpLine("son<CC> vol <XXX>", "Set volume of channel CC. i.e. son01 vol 17");
@@ -277,6 +483,19 @@ void SonosModule::loop()
     {
         return;
     }
+#ifdef ARDUINO_ARCH_ESP32
+    if (_loggedGroupSeq != _groupNotification.seq())
+    {
+        _loggedGroupSeq = _groupNotification.seq();
+        logInfoP("Benachrichtigung auf %d von %d Lautsprechern gestartet (%lu ms)", _groupNotification.sent(), _groupNotification.total(), (unsigned long)_groupNotification.durationMs());
+    }
+    if (_loggedRepeatSeq != _groupNotification.repeatSeq())
+    {
+        _loggedRepeatSeq = _groupNotification.repeatSeq();
+        logInfoP("Klang nicht abgeholt: auf %d Lautsprechern wiederholt, danach fehlen %d", _groupNotification.repeated(), _groupNotification.missing());
+    }
+    runSequences();
+#endif
     if (!_channelSetupCalled)
     {
         logInfoP("Network connected: %s", openknxNetwork.localIP().toString().c_str());

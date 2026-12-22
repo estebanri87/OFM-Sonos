@@ -184,7 +184,7 @@ void SonosChannel::loop()
         if (command == WebTogglePause)
             togglePause();
         else if (command == WebNotification)
-            playNotification(ParamSON_CHStandardNotification);
+            playNotification(1); // Test von der Webseite: Klang 1
     }
 #endif
     if (_waitForSetNotifiationHandler != 0 && millis() - _waitForSetNotifiationHandler > 5000)
@@ -893,19 +893,6 @@ void SonosChannel::processInputKo(GroupObject& ko)
             }
             break;
         }
-        case SON_KoCHNotificationStart:
-        {
-            boolean trigger = ko.value(DPT_Trigger);
-            if (trigger)
-            {
-                byte notificationNumber = ParamSON_CHStandardNotification;
-                logDebugP("play notification %d", notificationNumber);      
-#if ARDUINO_ARCH_ESP32    
-                playNotification(notificationNumber);
-#endif
-            }
-            break;
-        }
         case SON_KoCHNotificationNumber:
         {
             byte notificationNumber = ko.value(DPT_Value_1_Ucount);
@@ -1562,54 +1549,59 @@ void SonosChannel::playNotification(byte notificationNumber)
 {
     if (_locked)
         return;
-
-    if (notificationNumber < 1 || notificationNumber > SONNOT_ChannelCount)
-        return;
-    auto _channelIndex = notificationNumber - 1;
-    if (!ParamSONNOT_NotificationActive || ParamSONNOT_NotificationSuspended)
-        return;
     std::string url;
-    uint8_t source = ParamSONNOT_NotificationSource;
-    if (source == 0)
-        url = ParamSONNOT_NotificationUrlStr;
-    else
-    {
-#ifdef OPENKNX_WEBSERVER
-        // Datei bzw. Gong liefert der Webserver dieses Geräts; die Adresse mit der aktuellen IP
-        // zusammensetzen, damit die Benachrichtigung auch nach einem IP-Wechsel funktioniert.
-        url = std::string("http://") + openknxNetwork.localIP().toString().c_str();
-        if (source == 2)
-            url += "/son/gong?n=" + std::to_string(ParamSONNOT_NotificationGong + 1);
-        else
-        {
-            // ETS-Text (ISO-8859-15) -> UTF-8 -> URL-kodiert
-            std::string file = ParamSONNOT_NotificationFileStr;
-            std::string utf8;
-            OpenKNX::Charset::encodeUtf8(utf8, file.c_str(), file.size());
-            url += "/son/media?f=";
-            static const char hex[] = "0123456789ABCDEF";
-            for (unsigned char c : utf8)
-            {
-                if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~' || c == '/')
-                    url += (char)c;
-                else
-                {
-                    url += '%';
-                    url += hex[c >> 4];
-                    url += hex[c & 0x0F];
-                }
-            }
-        }
-#else
-        logErrorP("Benachrichtigung %d: Quelle Datei/Gong braucht den Webserver", notificationNumber);
+    uint8_t volume;
+    if (!SonosModule::notificationSource(notificationNumber, url, volume))
         return;
-#endif
-    }
     logDebugP("Benachrichtigung %d: %s", notificationNumber, url.c_str());
     _notificationUrl = url;
-    _sonosSpeaker->playNotification(_notificationUrl.c_str(), ParamSONNOT_NotificationVolume);
+    _sonosSpeaker->playNotification(_notificationUrl.c_str(), volume);
 }
 #endif
+
+// Aktion eines Ablaufs (SonosModule::runSequences), außer "Benachrichtigung abspielen"
+void SonosChannel::sequenceAction(uint8_t action, uint8_t value)
+{
+    if (_locked)
+        return;
+    switch ((PT_SONSEQAction)action)
+    {
+        case PT_SONSEQAction::Pause:
+            pause();
+            break;
+        case PT_SONSEQAction::Play:
+            play();
+            break;
+        case PT_SONSEQAction::Stop:
+            _sonosSpeaker->stop();
+            break;
+        case PT_SONSEQAction::Volume:
+            setVolume(value);
+            break;
+        case PT_SONSEQAction::Mute:
+            _sonosSpeaker->setMute(true);
+            break;
+        case PT_SONSEQAction::Unmute:
+            _sonosSpeaker->setMute(false);
+            break;
+        case PT_SONSEQAction::Source:
+        {
+            auto &ko = KoSON_CHSourceNumber;
+            ko.valueNoSend(value, DPT_Value_1_Ucount);
+            processInputKo(ko);
+            break;
+        }
+        case PT_SONSEQAction::Join:
+            if (value != getChannelIndex() + 1)
+                joinChannel(value);
+            break;
+        case PT_SONSEQAction::Unjoin:
+            unjoin();
+            break;
+        default:
+            break;
+    }
+}
 
 void SonosChannel::joinNextPlayingGroup()
 {
